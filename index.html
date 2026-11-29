@@ -389,14 +389,15 @@ details.sess dd { margin: 0; color: var(--muted); font-size: 14px; font-variant-
       { id: "pantsent", name: "Panturrilha sentada", sets: 3, reps: [10, 15], rest: "iso", note: "Pausa de 1 s embaixo." }
     ] },
     dom: { tab: "Costas", title: "Costas + Bíceps", sub: "Dorsais, trapézio, bíceps, braquiorradial e panturrilha", place: "", notes: [
-      "Costas: barra fixa e puxador alto frente (verticais), cavalinho e remada baixa com triângulo (horizontais). Puxe a barra para o peito, com leve inclinação do tronco.",
-      "Se passar de 10 reps na barra fixa, adicione carga.",
+      "Costas: puxador alto frente e puxador no triângulo (verticais), cavalinho, remada na máquina e remada baixa com triângulo (horizontais). Puxe a barra para o peito, com leve inclinação do tronco.",
+      "Remada na máquina com apoio no peito: equilibra o volume horizontal com o vertical.",
       "Antebraço: a rosca inversa trabalha o braquiorradial junto com a rosca martelo.",
-      "Volume: 12 séries de costas (mais 6 na quinta) e 8 de bíceps."
+      "Volume: 13 séries de costas (12 se fizer 2 na remada na máquina), mais 6 na quinta, e 8 de bíceps."
     ], ex: [
-      { id: "barrafixa", name: "Barra fixa", sets: 4, reps: [6, 10], rest: "comp", note: "Deixe o kg em branco se for só o peso do corpo. Se passar de 10 reps, adicione carga." },
       { id: "puxador", name: "Puxador alto frente (barra ao peito)", sets: 3, reps: [10, 12], rest: "comp", note: "Puxe a barra para o peito, com leve inclinação do tronco." },
+      { id: "puxneutra", name: "Puxador com pegada neutra no triângulo", sets: 2, reps: [10, 12], rest: "comp" },
       { id: "cavalinho", name: "Remada cavalinho", sets: 3, reps: [8, 10], rest: "comp" },
+      { id: "remadamaq", name: "Remada na máquina com apoio no peito", sets: 3, reps: [10, 12], rest: "comp", note: "Faça 2 a 3 séries. Se o dia ficar longo, corte para 2." },
       { id: "remadabaixa", name: "Remada baixa com triângulo", sets: 2, reps: [10, 12], rest: "comp" },
       { id: "rosca", name: "Rosca direta W", sets: 3, reps: [8, 12], rest: "iso" },
       { id: "martelo", name: "Rosca martelo", sets: 3, reps: [10, 12], rest: "iso" },
@@ -408,7 +409,7 @@ details.sess dd { margin: 0; color: var(--muted); font-size: 14px; font-variant-
 
   var NAMES = {}, TYPES = {};
   /* exercícios de versões anteriores da ficha: mantêm o nome no histórico */
-  [["remadamaq", "Remada máquina"], ["extensorauni", "Cadeira extensora unilateral"]].forEach(function (x) { NAMES[x[0]] = x[1]; TYPES[x[0]] = "load"; });
+  [["barrafixa", "Barra fixa"], ["remadamaq", "Remada máquina"], ["extensorauni", "Cadeira extensora unilateral"]].forEach(function (x) { NAMES[x[0]] = x[1]; TYPES[x[0]] = "load"; });
   Object.keys(PLAN).forEach(function (d) { PLAN[d].ex.forEach(function (e) { NAMES[e.id] = e.name; TYPES[e.id] = e.type || "load"; }); });
 
   function todayStr() {
