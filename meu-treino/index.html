@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-color="azul"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meu Treino</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Tokens do design system. Nenhum outro arquivo define cor, tamanho ou raio: só usa var(--...). Cores de destaque vêm do build (palette.json). */
+:root {
+  /* cor */
+  --bg: #f4f3f7; --surface: #ffffff; --surface2: #ecebf2;
+  --fg: #1c1a22; --muted: #6b6677;
+  --line: #dcd8e5; --line-strong: #857f93;
+  --ok: #17794f; --ok-bg: #ddf3e8; --danger: #c0392b; --danger-bg: #fbe9e7;
+  --scrim: rgba(20, 17, 24, 0.55);
+  --shadow-card: 0 1px 2px rgba(28, 26, 34, 0.06);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.2);
+  --accent: #1f5fbf; --accent-fg: #ffffff; --accent-soft: rgba(31, 95, 191, 0.1);
+  color-scheme: light;
+
+  /* tipografia */
+  --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* espaçamento (base 4) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --page-x: 16px;
+
+  /* raios */
+  --radius-xs: 8px; --radius-ctl: 12px; --radius-card: 16px; --radius-sheet: 20px; --radius-pill: 999px;
+
+  /* alturas */
+  --h-tap: 44px; --h-field: 48px; --h-cta: 56px; --h-nav: 64px;
+
+  /* movimento */
+  --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 320ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* camadas */
+  --z-sticky: 10; --z-nav: 20; --z-rest: 25; --z-menu: 30; --z-modal: 50; --z-toast: 60; --z-viewer: 80;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141118; --surface: #1e1a24; --surface2: #29232f; --fg: #f1eef5; --muted: #a39cb0;
+    --line: #372f40; --line-strong: #7a748a;
+    --ok: #55d69a; --ok-bg: #17352a; --danger: #ff8a7a; --danger-bg: #3a1a1a;
+    --scrim: rgba(0, 0, 0, 0.65); --shadow-card: none; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141118; --surface: #1e1a24; --surface2: #29232f; --fg: #f1eef5; --muted: #a39cb0;
+  --line: #372f40; --line-strong: #7a748a;
+  --ok: #55d69a; --ok-bg: #17352a; --danger: #ff8a7a; --danger-bg: #3a1a1a;
+  --scrim: rgba(0, 0, 0, 0.65); --shadow-card: none; color-scheme: dark;
+}
+
+/* Base: reset, página, tipografia, foco, utilitários. */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-text); font-size: 16px; line-height: 1.4;
+  padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) max(var(--page-x), env(safe-area-inset-right, 0px)) var(--space-10) max(var(--page-x), env(safe-area-inset-left, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+body.has-nav { padding-bottom: calc(var(--h-nav) + var(--space-8) + env(safe-area-inset-bottom, 0px)); }
+body.has-nav.has-rest { padding-bottom: calc(var(--h-nav) + 120px + env(safe-area-inset-bottom, 0px)); }
+.wrap { max-width: 560px; margin: 0 auto; }
+h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus { outline: 2px solid var(--accent); outline-offset: 2px; }   /* Safari anterior ao 15.4 não entende :focus-visible: a regra de baixo cai e o anel segue visível */
+:focus:not(:focus-visible) { outline: 0; }
+input, select, textarea, button { scroll-margin: 96px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* tipografia */
+h2.section-title, .section-title { font: 700 24px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; margin: var(--space-6) 0 var(--space-2); }
+.note, .hint { font-size: 14px; color: var(--muted); }
+.hint { margin-top: var(--space-2); }
+.u-mt-1 { margin-top: var(--space-1); } .u-mt-2 { margin-top: var(--space-2); } .u-mt-3 { margin-top: var(--space-3); }
+.u-mt-4 { margin-top: var(--space-4); } .u-mt-6 { margin-top: var(--space-6); } .u-center { text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+/* Botões: primário, secundário (ghost), perigo e ícone. */
+.btn {
+  min-height: var(--h-tap); padding: 0 var(--space-4); border-radius: var(--radius-ctl);
+  border: 1px solid var(--line-strong); background: transparent; color: var(--fg);
+  font: 600 14px/1.2 var(--font-text); display: inline-flex; align-items: center; justify-content: center;
+  transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease), background var(--dur-base) var(--ease);
+}
+.btn:active:not(:disabled) { transform: scale(0.98); filter: brightness(0.92); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn--ghost { background: transparent; }   /* padrão do .btn, nomeado para uso explícito */
+.btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); min-height: var(--h-field); font-size: 16px; }
+.btn--danger { color: var(--danger); border-color: var(--danger); }
+.btn--block { display: flex; width: 100%; }
+.btn--block.btn--ghost { background: transparent; }   /* padrão do .btn, nomeado para uso explícito */
+.btn--primary { min-height: var(--h-cta); }
+.btn--icon { width: var(--h-tap); padding: 0; border-color: transparent; }
+.btn--icon svg { display: block; }
+
+/* Cartões, linhas de lista, estado vazio, título de tela, avisos. */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4); box-shadow: var(--shadow-card); }
+.card h3 { font: 600 18px/1.25 var(--font-text); }
+.screen-title { margin-top: var(--space-4); }
+.screen-title h2 { font: 700 30px/1.05 var(--font-display); }
+.screen-title p { margin-top: var(--space-1); font-size: 14px; color: var(--muted); }
+.list { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-ctl); }
+.row__main b { display: block; font-size: 16px; }
+.row__main span { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); }
+.row__btns { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+.row__btns .btn { margin-left: var(--space-1); }
+.row--rec b { font-variant-numeric: tabular-nums; text-align: right; }
+.empty { display: grid; justify-items: center; gap: var(--space-3); margin-top: var(--space-3); padding: var(--space-6) var(--space-4); border: 1px dashed var(--line-strong); border-radius: var(--radius-card); text-align: center; color: var(--muted); }
+.empty .btn { justify-self: stretch; }
+.empty__icon { color: var(--muted); }
+.banner { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-ctl); background: var(--danger-bg); color: var(--danger); font-size: 14px; }
+.session { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-ctl); }
+.session summary { display: flex; justify-content: space-between; min-height: var(--h-tap); align-items: center; padding: 0 var(--space-4); font-weight: 600; list-style: none; }
+.session summary::-webkit-details-marker { display: none; }
+.session dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); padding: 0 var(--space-4) var(--space-3); font-size: 14px; }
+.session dt { color: var(--muted); }
+.session dd { text-align: right; font-variant-numeric: tabular-nums; }
+.session__foot { padding: 0 var(--space-4) var(--space-3); }
+.session__foot .btn { width: 100%; }
+.howto { margin-top: var(--space-4); border-radius: var(--radius-ctl); background: var(--surface); border: 1px solid var(--line); }
+.howto summary { min-height: var(--h-tap); display: flex; align-items: center; padding: 0 var(--space-4); font-weight: 600; font-size: 14px; }
+.howto ul, .howto .chips, .howto .note { padding: 0 var(--space-4) var(--space-3); }
+.howto li { margin-top: var(--space-2); font-size: 14px; color: var(--muted); list-style: disc inside; }
+.row--plan { grid-template-columns: 1fr; }
+.row--plan .row__btns { justify-content: flex-start; }
+.row--plan .row__btns .btn:first-child { margin-left: 0; }
+.row2 { display: grid; grid-template-columns: 1fr; gap: var(--space-2); margin-top: var(--space-2); }
+.banner--info { background: var(--surface2); color: var(--muted); }
+.banner--action { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-3); }
+.banner--action .btn { color: var(--danger); border-color: var(--danger); }
+
+/* Campos: texto, número, seleção, segmentado, chips. */
+.field { display: block; margin-top: var(--space-3); }
+.field__label { display: block; font: 600 14px/1.3 var(--font-text); margin-bottom: var(--space-1); }
+.field__label em { font-style: normal; font-weight: 500; color: var(--muted); }
+.field small { display: block; margin-top: var(--space-1); font-size: 12px; color: var(--muted); }
+.field input, .field select, .set-input, .sheet__text {
+  width: 100%; min-height: var(--h-field); padding: 0 var(--space-3); border-radius: var(--radius-ctl);
+  border: 1px solid var(--line-strong); background: var(--surface2); color: var(--fg); font-size: 16px;
+  transition: border-color var(--dur-base) var(--ease);
+}
+.field input[aria-invalid="true"] { border-color: var(--danger); }
+::placeholder { color: var(--muted); opacity: 1; }
+.field--full { grid-column: 1 / -1; }
+.field--bare { margin-top: 0; }
+.form__err { min-height: 20px; margin-top: var(--space-2); font-size: 12px; color: var(--danger); }
+.form__actions, .sheet__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-2); margin-top: var(--space-3); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-3); }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-ctl); overflow: hidden; }
+.seg button { min-height: var(--h-tap); border: 0; background: transparent; font: 600 14px/1.2 var(--font-text); transition: background var(--dur-base) var(--ease); }
+.seg button + button { border-left: 1px solid var(--line-strong); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+
+.chips { display: flex; flex-wrap: wrap; margin: var(--space-2) calc(var(--space-1) * -1) 0; }
+.chip { min-height: var(--h-tap); margin: var(--space-1); padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--surface); font: 600 14px/1.2 var(--font-text); }
+.chip:active { background: var(--accent-soft); }
+.chip--remove { color: var(--danger); border-color: var(--danger); }
+.check-row { display: flex; align-items: center; min-height: var(--h-tap); font-size: 14px; color: var(--muted); }
+.check-row input { width: 20px; height: 20px; margin: 0 var(--space-2) 0 0; }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.swatch { min-height: 72px; display: grid; justify-items: center; align-content: center; gap: var(--space-1); border: 1px solid var(--line-strong); border-radius: var(--radius-ctl); background: var(--surface); font: 600 14px/1.2 var(--font-text); }
+.swatch i { width: 24px; height: 24px; border-radius: 50%; display: block; }
+.swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+
+/* Folha inferior (diálogo), aviso, editor de foto e visualizador em tela cheia. */
+.sheet-back { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: var(--z-modal); display: flex; align-items: flex-end; justify-content: center; background: var(--scrim); }
+.sheet { width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; padding: var(--space-2) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; box-shadow: var(--shadow-float); -webkit-overflow-scrolling: touch; }
+.sheet__grip { display: block; width: 36px; height: 4px; margin: 0 auto var(--space-3); border-radius: 2px; background: var(--line-strong); }
+.sheet__title { font: 700 22px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: var(--space-2); }
+.sheet__text { display: block; min-height: 160px; padding: var(--space-3); margin-top: var(--space-3); font: 400 16px/1.4 var(--font-mono); resize: vertical; }
+.sheet input[type="file"] { display: block; margin-top: var(--space-3); max-width: 100%; font-size: 16px; }
+.sheet canvas { display: block; margin: var(--space-3) auto; border-radius: var(--radius-ctl); border: 1px solid var(--line-strong); touch-action: none; cursor: grab; }
+.crop-row { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-3); }
+.crop-row input { width: 100%; }
+
+body.has-rest .toast { bottom: calc(var(--h-nav) + 140px + env(safe-area-inset-bottom, 0px)); }
+.toast { position: fixed; left: var(--page-x); right: var(--page-x); bottom: calc(var(--h-nav) + var(--space-3) + env(safe-area-inset-bottom, 0px)); z-index: var(--z-toast); max-width: 528px; min-height: var(--h-tap); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-ctl); box-shadow: var(--shadow-float); font-size: 14px; }
+.toast__action { min-height: var(--h-tap); padding: 0 var(--space-2); border: 0; background: transparent; color: var(--accent); font: 600 14px/1 var(--font-text); }
+
+.pv-back { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: var(--z-viewer); background: rgba(0, 0, 0, 0.96); color: #fff; touch-action: none; }
+.pv-stage { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pv-img { max-width: 100%; max-height: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; will-change: transform; }
+.pv-x, .pv-zoom button { width: var(--h-tap); height: var(--h-tap); border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 24px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.pv-x { position: absolute; top: calc(var(--space-3) + env(safe-area-inset-top, 0px)); right: var(--space-3); }
+.pv-zoom { position: absolute; right: var(--space-3); bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); display: grid; gap: var(--space-2); }
+.pv-cap { position: absolute; left: 0; right: 0; bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 14px; text-shadow: 0 1px 2px #000; }
+.pv-hint { position: absolute; left: 0; right: 0; top: 50%; text-align: center; pointer-events: none; transition: opacity 400ms; }
+.pv-hint span { display: inline-block; padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); background: rgba(0, 0, 0, 0.6); font-size: 14px; }
+.pv-nochrome .pv-x, .pv-nochrome .pv-zoom, .pv-nochrome .pv-cap { opacity: 0; pointer-events: none; }
+
+/* Cabeçalho, navegador de data, barra de navegação, tira de dias, descanso. */
+.top { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.top h1 { font: 700 24px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; }
+.top__status { font: 500 12px/1.3 var(--font-text); color: var(--muted); }
+.top__menu { position: relative; }
+.menu { position: absolute; right: 0; top: 100%; z-index: var(--z-menu); min-width: 200px; padding: var(--space-1); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-ctl); box-shadow: var(--shadow-float); }
+.menu__item { display: block; width: 100%; min-height: var(--h-tap); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-xs); background: transparent; text-align: left; font: 500 16px/1.2 var(--font-text); }
+.menu__item:active { background: var(--accent-soft); }
+
+.datenav { display: grid; grid-template-columns: var(--h-tap) 1fr var(--h-tap); align-items: center; margin-top: var(--space-2); }
+.datenav__pick { position: relative; display: flex; justify-content: center; align-items: center; min-height: var(--h-tap); font: 600 16px/1.2 var(--font-text); }
+.datenav__pick em { font-style: normal; color: var(--muted); font-weight: 500; white-space: pre; }
+.datenav__pick input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+.datenav__today { grid-column: 1 / -1; justify-self: center; }
+
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-nav); display: grid; grid-template-columns: repeat(4, 1fr); height: calc(var(--h-nav) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--surface); border-top: 1px solid var(--line); }
+.nav__item { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; border: 0; background: transparent; color: var(--muted); font: 500 12px/1.2 var(--font-text); }
+.nav__item[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.nav__item[aria-current="page"]::before { content: ""; position: absolute; left: 25%; right: 25%; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+
+.daystrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: var(--space-3); }
+.daystrip__day { display: grid; justify-items: center; align-content: center; min-height: 56px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-ctl); background: var(--surface); }
+.daystrip__day b { font: 700 18px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; }
+.daystrip__day span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px/1.3 var(--font-text); color: var(--muted); }
+.daystrip__dot::before { content: ""; display: block; width: 6px; height: 6px; margin: 4px auto 0; border-radius: 50%; background: var(--line-strong); }
+.daystrip__day[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.daystrip__day[aria-selected="true"] span { color: var(--accent-fg); }
+.daystrip__day[aria-selected="true"] .daystrip__dot::before { background: var(--accent-fg); }
+
+.rest { position: fixed; left: var(--page-x); right: var(--page-x); bottom: calc(var(--h-nav) + var(--space-2) + env(safe-area-inset-bottom, 0px)); z-index: var(--z-rest); max-width: 528px; margin: 0 auto; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-float); }
+.rest__bar { height: 4px; background: var(--surface2); }
+.rest__bar i { display: block; height: 100%; width: 100%; background: var(--accent); transition: width 250ms linear; }
+.rest__in { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); }
+.rest__info span { display: block; font: 500 12px/1.3 var(--font-text); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.rest__info b { display: block; font-size: 14px; font-weight: 600; }
+.rest output { font: 700 36px/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: 0.03em; }
+.rest__btns { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+
+/* Aba Corpo: fotos, comparação, gráfico. Aba Histórico: calendário. Boas-vindas. */
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-top: var(--space-3); }
+.slot { display: grid; align-content: start; gap: var(--space-1); }
+.slot__label, .slot__date { min-height: var(--h-tap); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 600 12px/1.3 var(--font-text); border: 0; background: transparent; color: var(--muted); }
+.slot__date span:last-child { display: inline-flex; align-items: center; font-weight: 500; }
+.slot__date svg { margin-left: var(--space-1); }
+.pic-wrap { position: relative; }
+.pic { display: grid; place-items: center; width: 100%; padding: 0; overflow: hidden; border-radius: var(--radius-ctl); border: 1px dashed var(--line-strong); background: var(--surface2); text-align: center; color: var(--muted); font-size: 12px; cursor: pointer; }
+.pic::before { content: ""; display: block; padding-top: 133.33%; grid-area: 1 / 1; }
+.pic > * { grid-area: 1 / 1; }
+.pic--has { border-style: solid; }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pic input[type="file"] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pic-zoom { position: absolute; right: 0; top: 0; width: var(--h-tap); height: var(--h-tap); border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; display: grid; place-items: center; padding: 0; }
+.slot__btns { display: grid; gap: var(--space-1); }
+.cmp__pose { margin-top: var(--space-4); font: 700 18px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; }
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-2); }
+.cmp figcaption { margin-bottom: var(--space-1); font: 500 12px/1.3 var(--font-text); color: var(--muted); }
+.cmp .pic { cursor: default; }
+
+.chart { margin-top: var(--space-3); padding: var(--space-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart__grid { stroke: var(--line); stroke-width: 1; }
+.chart__line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.chart__dot { fill: var(--accent); }
+.chart__txt { fill: var(--muted); font: 500 12px var(--font-text); }
+.chart__val { fill: var(--fg); font: 600 14px var(--font-text); }
+
+.cal-head { display: grid; grid-template-columns: var(--h-tap) 1fr var(--h-tap); align-items: center; text-align: center; margin-top: var(--space-2); }
+.cal-head b { font: 700 22px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: var(--space-2); }
+.cal__week { text-align: center; font: 500 12px/1.3 var(--font-text); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.cal__day { min-height: var(--h-tap); display: grid; place-items: center; align-content: center; padding: 0; border: 1px solid transparent; border-radius: var(--radius-xs); background: transparent; font-variant-numeric: tabular-nums; }
+.cal__day.is-today { border-color: var(--muted); }
+.cal__day.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.cal__dot { display: block; width: 6px; height: 6px; margin-top: 2px; border-radius: 50%; }
+.cal__dot.is-on { background: var(--accent); }
+
+.welcome { padding-top: var(--space-6); }
+.welcome h1 { font: 700 36px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; }
+.welcome .lead { margin-top: var(--space-2); color: var(--muted); }
+
+/* Aba Treino: progresso, cartão de exercício, linhas de série. */
+.prog { position: sticky; top: env(safe-area-inset-top, 0px); z-index: var(--z-sticky); margin: var(--space-3) calc(var(--page-x) * -1) 0; padding: var(--space-2) var(--page-x); background: var(--bg); box-shadow: 0 6px 8px -6px rgba(0, 0, 0, 0.18); }
+.prog__row { display: flex; justify-content: space-between; font: 600 14px/1.3 var(--font-text); }
+.prog__bar { height: 6px; margin-top: var(--space-1); border-radius: 3px; background: var(--surface2); overflow: hidden; }
+.prog__bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width var(--dur-base) var(--ease); }
+.prog.is-done .prog__bar i { background: var(--ok); }
+.prog.is-done .prog__row span:last-child { color: var(--ok); }
+
+.cards { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+.ex__head { display: grid; grid-template-columns: 32px 1fr auto; gap: var(--space-3); align-items: start; }
+.ex__n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface2); font: 700 18px/1 var(--font-display); }
+.ex__target, .ex__note { margin-top: 2px; font-size: 14px; color: var(--muted); }
+.ex__target b { color: var(--fg); }
+.ex__badge { display: none; align-items: center; padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--ok-bg); color: var(--ok); font: 600 12px/1.4 var(--font-text); }
+.ex.is-complete .ex__badge { display: inline-flex; }
+.ex.is-complete .ex__n { background: var(--ok); color: var(--surface); font-size: 0; }
+.ex.is-complete .ex__n::after { content: "✓"; font: 700 18px/1 var(--font-text); }
+.last { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-ctl); background: var(--surface2); font-size: 14px; }
+.last em { font-style: normal; color: var(--muted); }
+.ex__tip { margin-top: var(--space-2); color: var(--accent); font-weight: 600; font-size: 14px; }
+.sets { margin-top: var(--space-3); }
+.set-head, .set { display: grid; grid-template-columns: 28px 1fr 1fr var(--h-tap); gap: var(--space-2); align-items: center; }
+.set-head { font: 500 12px/1.3 var(--font-text); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); text-align: center; }
+.set--one { grid-template-columns: 28px 1fr var(--h-tap); }
+.set { margin-top: var(--space-2); padding: var(--space-1) 0; border-radius: var(--radius-ctl); }
+.set.is-done { background: var(--ok-bg); }
+.set__n { font: 700 18px/1 var(--font-display); text-align: center; color: var(--muted); }
+.set-input { min-height: var(--h-tap); text-align: center; font: 600 18px/1.2 var(--font-text); font-variant-numeric: tabular-nums; }
+.check { width: var(--h-tap); height: var(--h-tap); border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); color: transparent; display: grid; place-items: center; transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
+.check[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--surface); animation: pop 150ms var(--ease); }
+@keyframes pop { 0% { transform: scale(0.85); } 100% { transform: scale(1); } }
+.ex--skipped { border-style: dashed; }
+.ex--skipped h3 { color: var(--muted); }
+.ex__badge--skip { display: inline-flex; background: var(--surface2); color: var(--muted); }
+.ex__actions .btn { padding: 0 var(--space-2); white-space: nowrap; }
+.ex__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-2); margin-top: var(--space-3); }
+.form { margin-top: var(--space-4); }
+.form .seg { margin-top: var(--space-3); }
+
+:root[data-color="azul"] { --accent: #1f5fbf; --accent-fg: #ffffff; --accent-soft: rgba(31,95,191,0.10); }
+:root[data-color="roxo"] { --accent: #6a49c2; --accent-fg: #ffffff; --accent-soft: rgba(106,73,194,0.10); }
+:root[data-color="rosa"] { --accent: #b52b6a; --accent-fg: #ffffff; --accent-soft: rgba(181,43,106,0.10); }
+:root[data-color="laranja"] { --accent: #b04e12; --accent-fg: #ffffff; --accent-soft: rgba(176,78,18,0.10); }
+@media (prefers-color-scheme: dark) {
+  :root[data-color="azul"]:not([data-theme="light"]) { --accent: #8ab4ff; --accent-fg: #0a1a3a; --accent-soft: rgba(138,180,255,0.16); }
+  :root[data-color="roxo"]:not([data-theme="light"]) { --accent: #b9a4f6; --accent-fg: #1d1033; --accent-soft: rgba(185,164,246,0.16); }
+  :root[data-color="rosa"]:not([data-theme="light"]) { --accent: #f19ac0; --accent-fg: #3a0d22; --accent-soft: rgba(241,154,192,0.16); }
+  :root[data-color="laranja"]:not([data-theme="light"]) { --accent: #f5a35f; --accent-fg: #3a1a05; --accent-soft: rgba(245,163,95,0.16); }
+}
+:root[data-color="azul"][data-theme="dark"] { --accent: #8ab4ff; --accent-fg: #0a1a3a; --accent-soft: rgba(138,180,255,0.16); }
+:root[data-color="roxo"][data-theme="dark"] { --accent: #b9a4f6; --accent-fg: #1d1033; --accent-soft: rgba(185,164,246,0.16); }
+:root[data-color="rosa"][data-theme="dark"] { --accent: #f19ac0; --accent-fg: #3a0d22; --accent-soft: rgba(241,154,192,0.16); }
+:root[data-color="laranja"][data-theme="dark"] { --accent: #f5a35f; --accent-fg: #3a1a05; --accent-soft: rgba(245,163,95,0.16); }
+.swatch[data-v="azul"] i { background: #1f5fbf; }
+.swatch[data-v="roxo"] i { background: #6a49c2; }
+.swatch[data-v="rosa"] i { background: #b52b6a; }
+.swatch[data-v="laranja"] i { background: #b04e12; }
+</style>
+
+<div class="wrap" id="app"></div>
+<nav class="nav" id="nav" aria-label="Seções" hidden></nav>
+<div class="rest" id="rest" hidden role="region" aria-label="Descanso">
+  <div class="rest__bar"><i id="restBar"></i></div>
+  <div class="rest__in">
+    <div class="rest__info"><span>Descanso</span><b id="restName"></b></div>
+    <output id="restTime">0:00</output>
+    <div class="rest__btns">
+      <button type="button" class="btn" id="restSub">−30 s</button>
+      <button type="button" class="btn" id="restAdd">+30 s</button>
+      <button type="button" class="btn" id="restSkip">Pular</button>
+    </div>
+  </div>
+  <p class="sr-only" id="restLive" role="status"></p>
+</div>
+
+<script>
+(function () {
+"use strict";
+var PALETTE = [{"k": "azul", "l": "Azul", "c": "#1f5fbf"}, {"k": "roxo", "l": "Roxo", "c": "#6a49c2"}, {"k": "rosa", "l": "Rosa", "c": "#b52b6a"}, {"k": "laranja", "l": "Laranja", "c": "#b04e12"}];
+/* @module config @layer 0  Constantes e configuração do app (único lugar para números e textos fixos) */
+var APP = {
+  name: "Meu treino",
+  key: "meu-treino",
+  ls: "meu-treino:v1",
+  bkLegacy: "treinos-pedro:v1:bk",
+  howto: [
+    "Organize o seu treino na aba Organizar: escolha o dia, escreva o nome do exercício e informe séries e repetições (ou o tempo, no cardio e na luta).",
+    "Na aba Treino cada exercício vira um cartão com campos de carga, repetições e o check de cada série.",
+    "Ao tocar no check de uma série vazia, o app copia a carga e as repetições da última vez.",
+    "Quando completar o topo da faixa de repetições em todas as séries, tente aumentar a carga na próxima vez."
+  ]
+};
+var DAYS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
+var DAY_NAME = { seg: "Segunda", ter: "Terça", qua: "Quarta", qui: "Quinta", sex: "Sexta", sab: "Sábado", dom: "Domingo" };
+var DAY_LABEL = { seg: "Seg", ter: "Ter", qua: "Qua", qui: "Qui", sex: "Sex", sab: "Sáb", dom: "Dom" };
+var WEEKDAY_BY_JS = { 0: "dom", 1: "seg", 2: "ter", 3: "qua", 4: "qui", 5: "sex", 6: "sab" };
+var MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+/* Tipos de exercício. "tracking" diz como a série é registrada: load = kg x reps, min = minutos. */
+var KIND_LABEL = { musc: "Musculação", cardio: "Cardio", luta: "Luta" };
+var KIND_ORDER = ["musc", "cardio", "luta"];
+var TRACKING_BY_KIND = { musc: "load", cardio: "min", luta: "min" };
+
+/* Descanso entre séries: chave guardada no treino, rótulo e segundos. */
+var REST_KEYS = ["sup", "mid", "comp"];
+var REST_LABEL = { sup: "30–60 s", mid: "1–2 min", comp: "2–3 min" };
+var REST_SECS = { sup: 45, mid: 90, comp: 150 };
+
+var THEMES = [["auto", "Automático"], ["light", "Claro"], ["dark", "Noturno"]];
+
+/* Abas da barra inferior. */
+var NAV = [
+  { id: "treino", label: "Treino", icon: "halter" },
+  { id: "organizar", label: "Organizar", icon: "sliders" },
+  { id: "corpo", label: "Corpo", icon: "ruler" },
+  { id: "hist", label: "Histórico", icon: "calendar" }
+];
+
+/* Limites de validação (usados nas telas e na importação). */
+var LIMITS = {
+  name: 80, note: 200, title: 40, repsText: 30,
+  sets: 30, reps: 999, minutes: 600, load: 9999,
+  dayExercises: 80, listItems: 300, regItems: 1000,
+  photoChars: 190000, photoImportChars: 200000
+};
+
+var TIMING = { saveDebounceMs: 500, restHideMs: 8000, restAddMs: 30000, connectMs: 8000, toastMs: 6000, retryMs: [1000, 3000, 10000] };
+
+var TXT = {
+  connecting: "Conectando…", saving: "Salvando…",
+  savedLocal: "Salvo neste aparelho", savedDb: "Salvo na sua conta",
+  saveFailed: "Não foi possível salvar."
+};
+
+var DOC_VERSION = 2;
+var METRICS = [
+  { k: "peso", label: "Peso", unit: "kg", hint: "De manhã, em jejum, depois de ir ao banheiro." },
+  { k: "cintura", label: "Cintura", unit: "cm", hint: "Na altura do umbigo, sem apertar a fita." },
+  { k: "quadril", label: "Quadril", unit: "cm", hint: "Na parte mais larga do bumbum." },
+  { k: "coxa", label: "Coxa", unit: "cm", hint: "Perna direita, na parte mais larga." },
+  { k: "braco", label: "Braço", unit: "cm", hint: "Braço direito relaxado, no meio." },
+  { k: "pant", label: "Panturrilha", unit: "cm", hint: "Perna direita, na parte mais larga." }
+];
+var POSES = [{ k: "frente", l: "Frente" }, { k: "lado", l: "Lado" }, { k: "costas", l: "Costas" }];
+var PHOTO_SETS = ["inicio", "atual"];
+
+/* @module util @layer 1  Funções puras: texto, números, datas */
+var UNSAFE_KEYS = ["__proto__", "constructor", "prototype", "toString", "valueOf", "hasOwnProperty"];
+var ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+
+function esc(v) {
+  return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+function isSafeId(id) { return typeof id === "string" && ID_RE.test(id) && UNSAFE_KEYS.indexOf(id) < 0; }
+/* Chave de comparação de nomes de exercício: sem acento, caixa ou espaços repetidos. */
+function nameKey(s) {
+  return String(s == null ? "" : s).toLowerCase().replace(/[áàâãä]/g, "a").replace(/[éèêë]/g, "e").replace(/[íìîï]/g, "i").replace(/[óòôõö]/g, "o").replace(/[úùûü]/g, "u").replace(/ç/g, "c").replace(/\s+/g, " ").trim();
+}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function nowIso() { return new Date().toISOString(); }
+function newId() { return "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function fmt(n) { return n == null ? "" : String(n).replace(".", ","); }
+function parse(v) { var n = parseFloat(String(v).replace(",", ".")); return isFinite(n) && n >= 0 ? n : null; }
+function clampInt(v, min, max, fallback) { var n = Math.round(+v); return isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback; }
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+function dateStr(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function todayStr() { return dateStr(new Date()); }
+function isValidDate(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+  if (!m) return false;
+  var y = +m[1], mo = +m[2], d = +m[3], t = new Date(y, mo - 1, d);
+  return t.getFullYear() === y && t.getMonth() === mo - 1 && t.getDate() === d;
+}
+function dayForDate(s) {
+  var p = s.split("-").map(Number);
+  return WEEKDAY_BY_JS[new Date(p[0], p[1] - 1, p[2]).getDay()];
+}
+function addDays(s, n) { var p = s.split("-").map(Number); return dateStr(new Date(p[0], p[1] - 1, p[2] + n)); }
+function shortDate(s) { var p = s.split("-"); return p[2] + "/" + p[1]; }
+function longDate(s) { var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+function weekdayLabel(s) { var p = s.split("-").map(Number); return DAY_LABEL[WEEKDAY_BY_JS[new Date(p[0], p[1] - 1, p[2]).getDay()]]; }
+function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+
+/* @module schema @layer 2  Validação e saneamento de documentos: única barreira para dados vindos de fora (banco, arquivo importado) */
+var SESSION_ID_RE = /^(\d{4}-\d{2}-\d{2})_([a-z]{3})$/;
+var MEASURE_ID_RE = /^m_(\d{4}-\d{2}-\d{2})$/;
+var PHOTO_ID_RE = /^p_(inicio|atual)_(frente|lado|costas)$/;
+var JPEG_DATA_URL_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+
+var docIds = {
+  session: function (date, day) { return date + "_" + day; },
+  measure: function (date) { return "m_" + date; },
+  photo: function (set, pose) { return "p_" + set + "_" + pose; }
+};
+
+function cleanNum(v, max) {
+  if (v == null) return null;
+  var n = parse(v);
+  return n == null ? null : Math.min(n, max);
+}
+function cleanText(v, max) { return typeof v === "string" ? v.trim().slice(0, max) : ""; }
+function cleanRest(v) { return REST_KEYS.indexOf(v) >= 0 ? v : "mid"; }
+function cleanKind(v) { return KIND_ORDER.indexOf(v) >= 0 ? v : "musc"; }
+
+function cleanExercise(e) {
+  if (!e || typeof e !== "object" || !isSafeId(e.id)) return null;
+  var name = cleanText(e.name, LIMITS.name);
+  if (!name) return null;
+  var kind = cleanKind(e.kind), out = { id: e.id, name: name, kind: kind };
+  if (kind === "musc") {
+    out.sets = clampInt(e.sets, 1, LIMITS.sets, 3);
+    out.reps = [clampInt(e.reps && e.reps[0], 0, LIMITS.reps, 0), clampInt(e.reps && e.reps[1], 0, LIMITS.reps, 0)];
+    var rt = cleanText(e.repsText, LIMITS.repsText);
+    if (rt) out.repsText = rt;
+    out.rest = cleanRest(e.rest);
+  } else out.min = clampInt(e.min, 1, LIMITS.minutes, 30);
+  var note = cleanText(e.note, LIMITS.note);
+  if (note) out.note = note;
+  return out;
+}
+function cleanListItem(it) {
+  if (!it || typeof it !== "object") return null;
+  var name = cleanText(it.name, LIMITS.name);
+  if (!name) return null;
+  return { name: name, kind: cleanKind(it.kind), sets: clampInt(it.sets, 1, LIMITS.sets, 3), reps: cleanText(String(it.reps == null ? "10" : it.reps), LIMITS.repsText) || "10", min: clampInt(it.min, 1, LIMITS.minutes, 30), rest: cleanRest(it.rest) };
+}
+function cleanPlan(d) {
+  var out = { kind: "plan", days: {}, titles: {}, list: [], reg: {} };
+  DAYS.forEach(function (k) {
+    var arr = d.days && Array.isArray(d.days[k]) ? d.days[k] : [];
+    out.days[k] = arr.slice(0, LIMITS.dayExercises).map(cleanExercise).filter(Boolean);
+    out.days[k].forEach(function (e) { out.reg[e.id] = [e.name, e.kind]; });
+    var t = d.titles && cleanText(d.titles[k], LIMITS.title);
+    if (t) out.titles[k] = t;
+  });
+  if (d.reg && typeof d.reg === "object") {
+    Object.keys(d.reg).slice(0, LIMITS.regItems).forEach(function (id) {
+      var r = d.reg[id];
+      if (!isSafeId(id) || !Array.isArray(r) || out.reg[id]) return;
+      var name = cleanText(r[0], LIMITS.name);
+      if (name) out.reg[id] = [name, cleanKind(r[1])];
+    });
+  }
+  (Array.isArray(d.list) ? d.list : []).slice(0, LIMITS.listItems).forEach(function (it) {
+    var c = cleanListItem(it);
+    if (c) out.list.push(c);
+  });
+  return out;
+}
+function cleanProfile(d) {
+  var color = PALETTE.some(function (p) { return p.k === d.color; }) ? d.color : "azul";
+  return { kind: "profile", color: color, theme: d.theme === "light" || d.theme === "dark" ? d.theme : "auto", done: true };
+}
+function cleanSession(m, d) {
+  var day = m[2];
+  if (!isValidDate(m[1]) || DAYS.indexOf(day) < 0 || !d.sets || typeof d.sets !== "object") return null;
+  var sets = {};
+  Object.keys(d.sets).forEach(function (k) {
+    var arr = d.sets[k];
+    if (!isSafeId(k) || !Array.isArray(arr)) return;
+    sets[k] = arr.slice(0, 40).map(function (s) {
+      s = s && typeof s === "object" ? s : {};
+      return { kg: cleanNum(s.kg, LIMITS.load), reps: cleanNum(s.reps, LIMITS.load), done: !!s.done };
+    });
+  });
+  var skipped = {};
+  if (d.skipped && typeof d.skipped === "object") Object.keys(d.skipped).forEach(function (k) { if (isSafeId(k) && d.skipped[k] === true) skipped[k] = true; });
+  return { date: m[1], day: day, sets: sets, skipped: skipped };
+}
+function cleanMeasure(m, d) {
+  if (!isValidDate(m[1]) || !d.v || typeof d.v !== "object") return null;
+  var v = {};
+  METRICS.forEach(function (x) {
+    var n = cleanNum(d.v[x.k], LIMITS.load);
+    if (n != null) v[x.k] = n;
+  });
+  return { kind: "medidas", date: m[1], v: v };
+}
+function cleanPhoto(m, d) {
+  if (typeof d.img !== "string" || d.img.length > LIMITS.photoImportChars || !JPEG_DATA_URL_RE.test(d.img)) return null;
+  return { kind: "foto", set: m[1], pose: m[2], date: isValidDate(d.date) ? d.date : todayStr(), img: d.img };
+}
+
+/* Devolve o documento limpo ou null. Todo documento que vem de fora passa por aqui. */
+function cleanDoc(id, d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+  var m, out = null;
+  if (id === "plan") { if (d.kind === "plan") out = cleanPlan(d); }
+  else if (id === "profile") { if (d.kind === "profile") out = cleanProfile(d); }
+  else if ((m = SESSION_ID_RE.exec(id))) { if (!d.kind) out = cleanSession(m, d); }
+  else if ((m = MEASURE_ID_RE.exec(id))) { if (d.kind === "medidas") out = cleanMeasure(m, d); }
+  else if ((m = PHOTO_ID_RE.exec(id))) { if (d.kind === "foto") out = cleanPhoto(m, d); }
+  if (!out) return null;
+  out.ver = DOC_VERSION;
+  if (typeof d.updatedAt === "string") out.updatedAt = d.updatedAt.slice(0, 40);
+  return out;
+}
+/* Limpa um mapa id -> documento. Devolve os válidos e quantos foram descartados. */
+function cleanDocs(map) {
+  var items = {}, bad = 0, total = 0;
+  Object.keys(map).forEach(function (id) {
+    total++;
+    var c = cleanDoc(id, map[id]);
+    if (c) items[id] = c; else bad++;
+  });
+  return { items: items, bad: bad, total: total };
+}
+
+/* @module measure @layer 3  Medidas corporais: consultas e variação (funções puras sobre os documentos) */
+function measureList(docs) {
+  return Object.keys(docs).map(function (id) { return docs[id]; }).filter(function (d) {
+    return d.kind === "medidas" && d.v && Object.keys(d.v).length > 0;
+  }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+}
+/* Última anotação anterior a `date` que tem a medida `k`. */
+function previousMeasure(docs, date, k) {
+  var l = measureList(docs).filter(function (d) { return d.date < date && d.v[k] != null; });
+  return l.length ? l[l.length - 1].v[k] : null;
+}
+function delta(a, b) {
+  var d = Math.round((b - a) * 10) / 10;
+  return (d > 0 ? "+" : d < 0 ? "−" : "") + fmt(Math.abs(d));
+}
+/* Anotação de medidas mais próxima de `date`, até 7 dias de diferença. */
+function measureNear(docs, date) {
+  var t = new Date(date + "T00:00:00").getTime(), best = null, bd = 1e9;
+  measureList(docs).forEach(function (d) {
+    var diff = Math.abs(new Date(d.date + "T00:00:00").getTime() - t) / 864e5;
+    if (diff < bd) { bd = diff; best = d; }
+  });
+  return bd <= 7 ? best : null;
+}
+
+/* @module photo @layer 3  Fotos de progresso: consultas e migração do formato antigo */
+function photoAt(docs, set, pose) { var d = docs[docIds.photo(set, pose)]; return d && d.img ? d : null; }
+function poseLabel(k) { for (var i = 0; i < POSES.length; i++) if (POSES[i].k === k) return POSES[i].l; return k; }
+function setLabel(set) { return set === "inicio" ? "início" : "atual"; }
+
+/* Fotos da versão antiga eram por data: a mais antiga vira "início", a mais recente vira "atual".
+   Devolve { add: {id: doc}, drop: [ids migrados, podem sair do banco], skip: [ids de datas intermediárias: ficam no banco, só não aparecem] }. */
+function planPhotoMigration(docs) {
+  var old = Object.keys(docs).filter(function (id) { var d = docs[id]; return d.kind === "foto" && !d.set; });
+  var plan = { add: {}, drop: [], skip: [] };
+  if (!old.length) return plan;
+  var seen = {};
+  old.forEach(function (id) { seen[docs[id].date] = 1; });
+  var dates = Object.keys(seen).sort();
+  old.forEach(function (id) {
+    var d = docs[id], set = d.date === dates[0] ? "inicio" : (d.date === dates[dates.length - 1] ? "atual" : null), nid = set && docIds.photo(set, d.pose);
+    if (!set || POSES.every(function (p) { return p.k !== d.pose; })) { plan.skip.push(id); return; }
+    if (!docs[nid]) plan.add[nid] = { kind: "foto", set: set, pose: d.pose, date: d.date, img: d.img, updatedAt: d.updatedAt || nowIso() };
+    plan.drop.push(id);
+  });
+  return plan;
+}
+
+/* @module plan @layer 3  Treino organizado: exercícios de cada dia (funções puras sobre o documento "plan") */
+function newPlanDoc() { return { kind: "plan", ver: DOC_VERSION, days: {}, titles: {}, list: [], reg: {}, updatedAt: nowIso() }; }
+
+function trackingOf(kind) { return TRACKING_BY_KIND[kind] || "load"; }
+
+/* Exercício como a tela usa: acrescenta tracking, sets e meta de repetições. */
+function toRuntime(e) {
+  var o = { id: e.id, name: e.name, kind: e.kind, tracking: trackingOf(e.kind), note: e.note || "" };
+  if (o.tracking === "load") { o.sets = e.sets; o.reps = e.reps || [0, 0]; o.repsText = e.repsText || ""; o.restKey = e.rest || "mid"; }
+  else { o.sets = 1; o.min = e.min; o.reps = [0, 0]; o.restKey = "mid"; }
+  return o;
+}
+
+/* Índice derivado do plano: dias prontos para desenhar, nome e tracking de cada exercício já usado. */
+function buildPlanIndex(pd) {
+  var plan = pd || { days: {}, titles: {}, reg: {} }, idx = { days: {}, names: {}, tracking: {}, canon: {} };
+  Object.keys(plan.reg || {}).forEach(function (id) { idx.names[id] = plan.reg[id][0]; idx.tracking[id] = trackingOf(plan.reg[id][1]); });
+  DAYS.forEach(function (d) {
+    var list = ((plan.days || {})[d] || []).map(toRuntime), custom = ((plan.titles || {})[d] || "").trim();
+    list.forEach(function (e) { idx.names[e.id] = e.name; idx.tracking[e.id] = e.tracking; });
+    idx.days[d] = {
+      tab: list.length ? String(list.length) : "", title: custom || DAY_NAME[d],
+      count: list.length, free: !list.length, exercises: list
+    };
+  });
+  /* Mesmo nome e mesmo tipo de registro = mesmo exercício, mesmo que tenha ids diferentes (histórico antigo, outro dia). */
+  Object.keys(idx.names).forEach(function (id) { idx.canon[id] = nameKey(idx.names[id]) + "|" + idx.tracking[id]; });
+  return idx;
+}
+
+function repsLabel(ex) { return ex.repsText || (ex.reps[0] === ex.reps[1] ? String(ex.reps[0]) : ex.reps[0] + "–" + ex.reps[1]); }
+function restLabel(ex) { return REST_LABEL[ex.restKey] || REST_LABEL.mid; }
+function restSecs(ex) { return REST_SECS[ex.restKey] || REST_SECS.mid; }
+function describeExercise(e) {
+  if (e.kind !== "musc") return KIND_LABEL[e.kind] + " · " + e.min + " min";
+  var rt = e.repsText || (e.reps[0] === e.reps[1] ? String(e.reps[0]) : e.reps[0] + "–" + e.reps[1]);
+  return KIND_LABEL.musc + " · " + e.sets + " × " + rt + " · descanso " + REST_LABEL[e.rest || "mid"];
+}
+
+/* "10", "8-12", "8 a 12" -> [8, 12]; qualquer outra coisa -> null (vira texto livre). */
+function parseReps(text) {
+  var m = /^\s*(\d{1,3})\s*(?:(?:-|–|—|a|até)\s*(\d{1,3}))?\s*$/i.exec(text);
+  if (!m) return null;
+  var a = +m[1], b = m[2] ? +m[2] : a;
+  return a <= b ? [a, b] : [b, a];
+}
+
+var FORM_DEFAULTS = { name: "", kind: "musc", sets: "3", reps: "10", min: "30", rest: "mid", note: "" };
+function formFromExercise(e) {
+  if (!e) return clone(FORM_DEFAULTS);
+  var f = { name: e.name, kind: e.kind, sets: String(e.sets || 3), reps: "10", min: String(e.min || 30), rest: e.rest || "mid", note: e.note || "" };
+  if (e.kind === "musc") f.reps = (e.repsText || repsLabel({ reps: e.reps, repsText: "" })).replace("–", "-");
+  return f;
+}
+function formFromListItem(it) { return { name: it.name, kind: it.kind, sets: String(it.sets), reps: String(it.reps), min: String(it.min), rest: it.rest, note: "" }; }
+
+/* Valida o formulário. Devolve { ex } ou { error, field }. */
+function exerciseFromForm(f, id) {
+  var name = String(f.name || "").trim().replace(/\s+/g, " ").slice(0, LIMITS.name);
+  if (!name) return { error: "Escreva o nome do exercício.", field: "bf-name" };
+  var e = { id: id, name: name, kind: cleanKind(f.kind) };
+  if (e.kind === "musc") {
+    var sets = parseInt(f.sets, 10);
+    if (!(sets >= 1)) return { error: "Informe quantas séries (um número, como 3).", field: "bf-sets" };
+    e.sets = Math.min(LIMITS.sets, sets);
+    var reps = parseReps(f.reps), text = String(f.reps || "").trim();
+    if (reps) e.reps = reps;
+    else if (text) { e.reps = [0, 0]; e.repsText = text.slice(0, LIMITS.repsText); }
+    else return { error: "Informe as repetições, como 10 ou 8-12.", field: "bf-reps" };
+    e.rest = cleanRest(f.rest);
+  } else {
+    var min = parseInt(f.min, 10);
+    if (!(min >= 1)) return { error: "Informe o tempo em minutos, como 30.", field: "bf-time" };
+    e.min = Math.min(LIMITS.minutes, min);
+  }
+  var note = String(f.note || "").trim().slice(0, LIMITS.note);
+  if (note) e.note = note;
+  return { ex: e };
+}
+
+function dayList(pd, day) { pd.days = pd.days || {}; return pd.days[day] || (pd.days[day] = []); }
+function registerExercise(pd, e) { pd.reg = pd.reg || {}; pd.reg[e.id] = [e.name, e.kind]; }
+function upsertListItem(pd, e) {
+  var key = e.name.toLowerCase(), it = cleanListItem({ name: e.name, kind: e.kind, sets: e.sets, reps: e.kind === "musc" ? formFromExercise(e).reps : "10", min: e.min, rest: e.rest });
+  pd.list = pd.list || [];
+  for (var i = 0; i < pd.list.length; i++) if (pd.list[i].name.toLowerCase() === key) { pd.list[i] = it; return; }
+  pd.list.push(it);
+}
+function saveExercise(pd, day, e, replaceId) {
+  var list = dayList(pd, day);
+  if (replaceId) list.forEach(function (x, i) { if (x.id === replaceId) list[i] = e; });
+  else list.push(e);
+  registerExercise(pd, e); upsertListItem(pd, e);
+}
+function findExercise(pd, day, id) { return dayList(pd, day).filter(function (x) { return x.id === id; })[0] || null; }
+function removeExercise(pd, day, id) { pd.days[day] = dayList(pd, day).filter(function (x) { return x.id !== id; }); }
+function moveExercise(pd, day, id, dir) {
+  var list = dayList(pd, day), i = -1;
+  list.forEach(function (e, k) { if (e.id === id) i = k; });
+  var j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return false;
+  var t = list[i]; list[i] = list[j]; list[j] = t;
+  return true;
+}
+function copyDay(pd, from, to) {
+  var target = dayList(pd, to);
+  dayList(pd, from).forEach(function (x) { var c = clone(x); c.id = newId(); target.push(c); registerExercise(pd, c); });
+  pd.titles = pd.titles || {};
+  if (!pd.titles[to] && pd.titles[from]) pd.titles[to] = pd.titles[from];
+}
+function clearDay(pd, day) { pd.days[day] = []; }
+function setDayTitle(pd, day, text) {
+  pd.titles = pd.titles || {};
+  var t = String(text || "").trim().slice(0, LIMITS.title);
+  if (t) pd.titles[day] = t; else delete pd.titles[day];
+}
+function removeListItem(pd, i) { (pd.list || []).splice(i, 1); }
+
+/* @module session @layer 3  Sessões de treino: séries registradas e "última vez" (funções puras sobre os documentos) */
+function hasData(s) { return s.done || s.kg != null || s.reps != null; }
+function sessionHasData(d) { return !d.kind && d.sets && Object.keys(d.sets).some(function (k) { return d.sets[k].some(hasData); }); }
+
+function sessionDoc(docs, date, day, create) {
+  var id = docIds.session(date, day), d = docs[id];
+  if (!d && create) d = docs[id] = { ver: DOC_VERSION, date: date, day: day, sets: {} };
+  return d;
+}
+/* Linhas de série de um exercício; se ainda não há registro, devolve linhas vazias (e grava só quando create). */
+function setsFor(docs, date, day, ex, create) {
+  var d = sessionDoc(docs, date, day, create), arr = d && hasOwn(d.sets, ex.id) ? d.sets[ex.id] : null;
+  if (arr) return arr;
+  arr = [];
+  for (var i = 0; i < ex.sets; i++) arr.push({ kg: null, reps: null, done: false });
+  if (create) d.sets[ex.id] = arr;
+  return arr;
+}
+/* Exercício "pulado hoje": continua no treino, mas sem séries neste dia e fora do progresso. */
+function isSkipped(docs, date, day, id) {
+  var d = docs[docIds.session(date, day)];
+  return !!(d && d.skipped && hasOwn(d.skipped, id));
+}
+function setSkipped(docs, date, day, id, flag) {
+  var d = sessionDoc(docs, date, day, true);
+  d.skipped = d.skipped || {};
+  if (flag) { d.skipped[id] = true; delete d.sets[id]; } else delete d.skipped[id];
+}
+function sessionList(docs) {
+  return Object.keys(docs).map(function (id) { return docs[id]; }).filter(sessionHasData).sort(function (a, b) {
+    return b.date.localeCompare(a.date) || DAYS.indexOf(b.day) - DAYS.indexOf(a.day);
+  });
+}
+/* Séries com dados deste exercício em uma sessão: pelo id ou, se houver, por outro id de mesmo nome (canon). */
+function usedSetsFor(d, id, canon) {
+  var key = canon && hasOwn(canon, id) ? canon[id] : null, ids = [id];
+  if (key) Object.keys(d.sets).forEach(function (k) { if (k !== id && canon[k] === key) ids.push(k); });
+  for (var i = 0; i < ids.length; i++) {
+    var arr = hasOwn(d.sets, ids[i]) ? d.sets[ids[i]].filter(hasData) : [];
+    if (arr.length) return arr;
+  }
+  return [];
+}
+/* Último registro com dados deste exercício, antes (ou no mesmo dia, em outra sessão) do dia atual. */
+function lastFor(docs, ex, date, exceptId, canon) {
+  var list = sessionList(docs).filter(function (d) { return docIds.session(d.date, d.day) !== exceptId && d.date <= date; });
+  for (var i = 0; i < list.length; i++) {
+    var used = usedSetsFor(list[i], ex.id, canon);
+    if (used.length) return { date: list[i].date, sets: used };
+  }
+  return null;
+}
+function fmtSets(tracking, sets) {
+  var reps = sets.map(function (s) { return fmt(s.reps) || "–"; });
+  if (tracking === "min") return reps.join(", ") + " min";
+  var kgs = sets.map(function (s) { return s.kg; }), same = kgs[0] != null && kgs.every(function (k) { return k === kgs[0]; });
+  if (same) return fmt(kgs[0]) + " kg · " + reps.join(", ") + " reps";
+  return sets.map(function (s) { return (fmt(s.kg) || "–") + "×" + (fmt(s.reps) || "–"); }).join(" · ");
+}
+function placeholders(ex, i, last) {
+  if (!last) return { kg: null, reps: ex.tracking === "min" ? ex.min : null };
+  var s = last.sets[Math.min(i, last.sets.length - 1)];
+  return { kg: s.kg, reps: s.reps };
+}
+/* Datas com treino registrado. */
+function trainedDates(docs) {
+  var m = {};
+  Object.keys(docs).forEach(function (id) { var d = docs[id]; if (sessionHasData(d)) m[d.date] = true; });
+  return m;
+}
+/* Maior carga de cada exercício de musculação (séries feitas). */
+function bestLoads(docs, tracking, canon) {
+  var best = {}, rep = {};
+  sessionList(docs).forEach(function (d) {
+    Object.keys(d.sets).forEach(function (k0) {
+      if (tracking[k0] !== "load") return;
+      var c = canon && hasOwn(canon, k0) ? canon[k0] : null, k = c ? (rep[c] = rep[c] || k0) : k0;   /* mesmo nome: um só recorde */
+      d.sets[k0].forEach(function (s) {
+        if (s.done && s.kg > 0 && (!best[k] || s.kg > best[k].kg || (s.kg === best[k].kg && s.reps > best[k].reps))) best[k] = { kg: s.kg, reps: s.reps, date: d.date };
+      });
+    });
+  });
+  return best;
+}
+
+/* @module state @layer 4  Estado do app: documentos, tela atual e derivados (único objeto mutável global) */
+var S = {
+  docs: {}, mode: "loading", store: null,
+  date: todayStr(), day: dayForDate(todayStr()),
+  view: "treino", corpo: "med", menu: false,
+  bd: null, edit: null, form: null, confirm: null,
+  hm: { y: new Date().getFullYear(), m: new Date().getMonth() }, hsel: null, unlock: null,
+  editProfile: false, ob: null, loadError: "", status: ""
+};
+var PLAN = buildPlanIndex(null);
+var HOOKS = { saveState: function () {}, statusExtra: function () { return ""; } };   /* camadas de cima se registram aqui para a infra avisá-las */
+var appEl = document.getElementById("app");
+
+function setStatus(txt) {
+  S.status = txt;
+  var el = document.getElementById("status");
+  if (el) el.textContent = txt;
+}
+function profile() { var p = S.docs.profile; return p && p.done ? p : null; }
+function planDoc(create) {
+  if (!S.docs.plan && create) S.docs.plan = newPlanDoc();
+  return S.docs.plan || null;
+}
+function rebuildPlan() { PLAN = buildPlanIndex(S.docs.plan); }
+function nameOf(id) { return hasOwn(PLAN.names, id) ? PLAN.names[id] : "Exercício removido"; }
+function exOf(id) {
+  var list = PLAN.days[S.day].exercises;
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+function sessionSets(ex, create) { return setsFor(S.docs, S.date, S.day, ex, create); }
+function sessionId() { return docIds.session(S.date, S.day); }
+function planDayKey() { return S.bd || S.day; }
+
+/* @module store @layer 4  Persistência: carregar com validação, salvar com fila, repetição e descarga ao sair */
+var SAVE = { timers: {}, writing: {}, dirty: {}, pending: {}, failed: {} };
+
+function currentModeLabel() { return (S.mode === "db" ? TXT.savedDb : TXT.savedLocal) + HOOKS.statusExtra(); }
+
+function scheduleSave(id) {
+  if (S.mode === "loading") { SAVE.pending[id] = true; return; }
+  clearTimeout(SAVE.timers[id]);
+  SAVE.timers[id] = setTimeout(function () { SAVE.timers[id] = 0; saveDoc(id); }, TIMING.saveDebounceMs);
+}
+function touchDoc(id) { var d = S.docs[id]; if (d) { d.updatedAt = nowIso(); scheduleSave(id); } }
+
+function writeOnce(id, attempt) {
+  return Promise.resolve(S.store.save(id, clone(S.docs[id]))).catch(function (err) {
+    var wait = TIMING.retryMs[attempt];
+    if (wait == null) throw err;
+    return new Promise(function (res) { setTimeout(res, wait); }).then(function () { return writeOnce(id, attempt + 1); });
+  });
+}
+function saveDoc(id) {
+  if (!S.docs[id] || !S.store) return Promise.resolve();
+  if (SAVE.writing[id]) { SAVE.dirty[id] = true; return Promise.resolve(); }
+  SAVE.writing[id] = true; setStatus(TXT.saving);
+  var run = function () {
+    SAVE.dirty[id] = false;
+    return writeOnce(id, 0).then(function () { if (SAVE.dirty[id]) return run(); });
+  };
+  return run().then(function () {
+    delete SAVE.failed[id]; setStatus(Object.keys(SAVE.failed).length ? TXT.saveFailed : currentModeLabel()); HOOKS.saveState();
+  }, function () {
+    SAVE.failed[id] = true; setStatus(TXT.saveFailed); HOOKS.saveState();
+  }).then(function () { SAVE.writing[id] = false; });
+}
+/* Grava na hora o que ainda espera o temporizador (usado ao sair da página). */
+function flushAll() {
+  Object.keys(SAVE.timers).forEach(function (id) {
+    if (SAVE.timers[id]) { clearTimeout(SAVE.timers[id]); SAVE.timers[id] = 0; saveDoc(id); }
+  });
+}
+function hasSaveFailure() { return Object.keys(SAVE.failed).length > 0; }
+function retryFailed() { Object.keys(SAVE.failed).forEach(function (id) { saveDoc(id); }); }
+function deleteDoc(id) {
+  var prev = S.docs[id]; delete S.docs[id];
+  return Promise.resolve(S.store.del(id)).catch(function (err) { if (prev) S.docs[id] = prev; throw err; });
+}
+
+/* ---- backends ---- */
+/* Aparelho: um único JSON. Cada gravação relê o que está salvo e troca só o documento em questão,
+   para duas abas (ou itens que este app não reconhece) nunca apagarem uns aos outros. */
+function readStored() {
+  try { var o = JSON.parse(localStorage.getItem(APP.ls) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+function localBackend() {
+  function write(change) {
+    return new Promise(function (res, rej) {
+      try { var all = readStored(); change(all); localStorage.setItem(APP.ls, JSON.stringify(all)); res(); } catch (e) { rej(e); }
+    });
+  }
+  return {
+    mode: "local",
+    /* sem id: grava todos os documentos de S.docs (importação) */
+    save: function (id) { return write(function (all) { (id ? [id] : Object.keys(S.docs)).forEach(function (k) { if (S.docs[k]) all[k] = S.docs[k]; }); }); },
+    del: function (id) { return write(function (all) { delete all[id]; }); }
+  };
+}
+function loadLocal() {
+  var saved = null, parsed = {};
+  try { saved = localStorage.getItem(APP.ls); } catch (e) { saved = null; }
+  if (saved) {
+    try { parsed = JSON.parse(saved); } catch (e) { parsed = null; }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      /* texto corrompido: guarda uma cópia antes de qualquer gravação nova */
+      try { localStorage.setItem(APP.ls + ":corrupt", saved); } catch (e) {}
+      parsed = {}; S.loadError = "Os dados salvos neste aparelho estavam ilegíveis. Uma cópia foi guardada.";
+    }
+  }
+  return { backend: localBackend(), docs: parsed };
+}
+function loadDb(claude) {
+  return Promise.all([claude.use("db"), claude.use("user")]).then(function (r) {
+    var db = r[0], user = r[1];
+    if (!db || !user) return null;
+    return user.id().then(function (uid) {
+      if (!uid) return null;
+      var col = db.collection("data/users/" + uid);
+      return col.get().then(function (snap) {
+        var docs = {};
+        snap.docs.forEach(function (d) { docs[d.id] = d.data(); });
+        return { backend: { mode: "db", save: function (id, data) { return col.doc(id).set(data); }, del: function (id) { return col.doc(id).delete(); } }, docs: docs };
+      });
+    });
+  });
+}
+function withTimeout(p, ms) {
+  return new Promise(function (res, rej) {
+    var t = setTimeout(function () { rej(new Error("timeout")); }, ms);
+    p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
+  });
+}
+/* Escolhe o backend, valida todos os documentos e devolve { backend, docs }. */
+function openStore() {
+  var c = window.claude, attempt = c && c.use ? withTimeout(loadDb(c), TIMING.connectMs).catch(function () {
+    S.loadError = "Não consegui conectar à sua conta. Usando este aparelho por enquanto."; return null;
+  }) : Promise.resolve(null);
+  return attempt.then(function (r) {
+    r = r || loadLocal();
+    /* fotos do formato antigo são convertidas antes da validação (que as recusaria) */
+    var migration = r.backend.mode === "db" ? planPhotoMigration(r.docs) : { add: {}, drop: [], skip: [] };
+    Object.keys(migration.add).forEach(function (id) { r.docs[id] = migration.add[id]; });
+    migration.drop.concat(migration.skip).forEach(function (id) { delete r.docs[id]; });
+    var cleaned = cleanDocs(r.docs);
+    if (cleaned.bad) S.loadError = S.loadError || cleaned.bad + (cleaned.bad === 1 ? " item não reconhecido foi ignorado e mantido como está." : " itens não reconhecidos foram ignorados e mantidos como estão.");
+    return { backend: r.backend, docs: cleaned.items, migration: migration };
+  });
+}
+/* Outra aba gravou: adota o que é mais novo que o nosso. */
+function adoptStored() {
+  var stored = cleanDocs(readStored()).items, changed = false;
+  Object.keys(stored).forEach(function (id) {
+    var mine = S.docs[id];
+    if (!mine || (stored[id].updatedAt && stored[id].updatedAt > (mine.updatedAt || ""))) { S.docs[id] = stored[id]; changed = true; }
+  });
+  return changed;
+}
+
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flushAll(); });
+window.addEventListener("pagehide", flushAll);
+window.addEventListener("online", function () { retryFailed(); });
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") retryFailed(); });
+
+/* @module components @layer 5  Componentes visuais reutilizáveis: cada função devolve HTML e não toca no estado */
+function btn(label, o) {
+  o = o || {};
+  var a = { type: "button", class: cls("btn", "btn--" + (o.kind || "ghost"), o.block && "btn--block", o.className), disabled: !!o.disabled };
+  if (o.act) a["data-act"] = o.act;
+  if (o.data) Object.keys(o.data).forEach(function (k) { a["data-" + k] = o.data[k]; });
+  if (o.id) a.id = o.id;
+  if (o.label) a["aria-label"] = o.label;
+  if (o.pressed != null) a["aria-pressed"] = String(o.pressed);
+  return h("button", a, label);
+}
+function iconBtn(name, o) {
+  var a = { type: "button", class: cls("btn", "btn--icon", o.className), "aria-label": o.label, title: o.label };
+  if (o.act) a["data-act"] = o.act;
+  if (o.data) Object.keys(o.data).forEach(function (k) { a["data-" + k] = o.data[k]; });
+  if (o.expanded != null) { a["aria-expanded"] = String(o.expanded); a["aria-haspopup"] = "menu"; }
+  if (o.disabled) a.disabled = true;
+  return h("button", a, icon(name, o.size));
+}
+/* Campo com rótulo. o.input: atributos do input; o.hint: texto de ajuda; o.opt: texto ao lado do rótulo. */
+function field(label, input, o) {
+  o = o || {};
+  return h("label", { class: cls("field", o.className), "for": input.id },
+    h("span", { class: "field__label" }, label, o.opt ? h("em", null, " ", o.opt) : null),
+    h("input", input), o.hint ? h("small", null, o.hint) : null);
+}
+function selectField(label, id, options, value, o) {
+  o = o || {};
+  return h("label", { class: cls("field", o.className), "for": id },
+    h("span", { class: "field__label" }, label),
+    h("select", { id: id, "aria-label": o.aria }, options.map(function (op) { return h("option", { value: op[0], selected: op[0] === value }, op[1]); })));
+}
+/* Seletor segmentado. items: [[valor, rótulo]]; act: ação disparada com data-v. */
+function segmented(items, value, act, ariaLabel, extra) {
+  return h("div", { class: cls("seg", extra), role: "group", "aria-label": ariaLabel },
+    items.map(function (it) { return h("button", { type: "button", "data-act": act, "data-v": it[0], "aria-pressed": String(it[0] === value) }, it[1]); }));
+}
+function sectionTitle(title, attrs) { return h("h2", attrs || { class: "section-title" }, title); }
+function emptyState(iconName, text, cta) {
+  return h("div", { class: "empty" }, h("span", { class: "empty__icon" }, icon(iconName, 48)), h("p", null, text), cta || null);
+}
+function noteText(text, className) { return h("p", { class: cls("note", className) }, text); }
+function screenTitle(title, sub) {
+  return h("div", { class: "screen-title" }, h("h2", null, title), sub ? h("p", null, sub) : null);
+}
+function defList(rows) { return h("dl", null, rows.map(function (r) { return [h("dt", null, r[0]), h("dd", null, r[1])]; })); }
+function recordRow(label, value) { return h("li", { class: "row row--rec" }, h("span", null, label), h("b", null, value)); }
+/* Tira de dias: 7 colunas. attr é o atributo data-* de cada botão (data-day ou data-bday). */
+function dayStrip(selected, attr, ariaLabel) {
+  return h("div", { class: "daystrip", role: "tablist", "aria-label": ariaLabel },
+    DAYS.map(function (d) {
+      var info = PLAN.days[d], a = { type: "button", class: "daystrip__day", role: "tab", "aria-selected": String(d === selected), "aria-label": DAY_NAME[d] + (info.free ? ", sem treino" : ", " + info.count + (info.count === 1 ? " exercício" : " exercícios")) };
+      a[attr] = d;
+      return h("button", a, h("b", null, DAY_LABEL[d]), h("span", { class: cls(info.free && "daystrip__dot") }, info.free ? "" : info.tab));
+    }));
+}
+
+/* @module h @layer 5  Construtor de HTML com escape automático: texto sempre escapado, HTML só via raw() */
+function Raw(s) { this.s = s; }
+function raw(s) { return new Raw(s); }
+var VOID_TAGS = { input: 1, img: 1, br: 1, hr: 1, link: 1, meta: 1 };
+
+function attrString(attrs) {
+  var out = "";
+  Object.keys(attrs || {}).forEach(function (k) {
+    var v = attrs[k];
+    if (v === false || v == null) return;
+    out += v === true ? " " + k : " " + k + '="' + esc(v) + '"';
+  });
+  return out;
+}
+function childString(c) {
+  if (c == null || c === false) return "";
+  if (c instanceof Raw) return c.s;
+  if (Array.isArray(c)) return c.map(childString).join("");
+  return esc(c);
+}
+/* h("div", {class: "card"}, "texto", h("b", null, x), [lista]) -> Raw */
+function h(tag, attrs) {
+  var kids = Array.prototype.slice.call(arguments, 2), html = "<" + tag + attrString(attrs) + ">";
+  if (VOID_TAGS[tag]) return raw(html);
+  return raw(html + kids.map(childString).join("") + "</" + tag + ">");
+}
+function html(node) { return childString(node); }
+/* Junta nomes de classe, ignorando os vazios: cls("a", ok && "b") */
+function cls() { return Array.prototype.filter.call(arguments, Boolean).join(" "); }
+function mount(el, node) { el.innerHTML = html(node); }
+
+/* @module icons @layer 5  Ícones SVG: traço de 2 px, ponta redonda, currentColor, grade de 24 */
+var ICON_PATHS = {
+  halter: "M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11",
+  sliders: "M3 7h9M18 7h3M3 17h3M12 17h9M15 7m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M9 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+  ruler: "M3 17L17 3l4 4L7 21zM8 12l2 2M11 9l2 2M14 6l2 2",
+  calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  dots: "M12 5h.01M12 12h.01M12 19h.01",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  prev: "M15 5l-7 7 7 7",
+  next: "M9 5l7 7-7 7",
+  camera: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  plus: "M12 5v14M5 12h14",
+  close: "M6 6l12 12M18 6L6 18",
+  expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  pencil: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+  up: "M6 15l6-6 6 6",
+  down: "M6 9l6 6 6-6",
+  chart: "M4 19V5M4 19h16M8 15l4-5 3 3 4-6"
+};
+/* icon("check") -> Raw com o SVG; size em pixels (padrão 24) */
+function icon(name, size) {
+  var s = size || 24;
+  return raw('<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' + ICON_PATHS[name] + '"/></svg>');
+}
+
+/* @module render @layer 5  Escolhe a tela e desenha; mantém o rodapé (nav, descanso) em sincronia */
+var VIEWS = {};   /* registrado pelas views: VIEWS.treino = function () { return Raw } */
+function registerView(id, fn) { VIEWS[id] = fn; }
+
+/* Descreve o elemento com foco por atributos estáveis, para devolver o foco depois de redesenhar. */
+var FOCUS_ATTRS = ["id", "data-act", "data-id", "data-ex", "data-i", "data-v", "data-view", "data-day", "data-bday", "data-date"];
+function focusKey() {
+  var a = document.activeElement;
+  if (!a || a === document.body || a.type === "date" || !(appEl.contains(a) || (nav() && nav().contains(a)))) return null;
+  var sel = a.tagName.toLowerCase();
+  FOCUS_ATTRS.forEach(function (k) { var v = a.getAttribute(k); if (v != null) sel += "[" + k + '="' + String(v).replace(/"/g, "") + '"]'; });
+  return sel;
+}
+function nav() { return document.getElementById("nav"); }
+function restoreFocus(sel) {
+  if (!sel) return;
+  var el = document.querySelector(sel);
+  if (el && el !== document.activeElement) el.focus();
+}
+
+function render() {
+  var main, keep = focusKey();
+  if (S.mode === "loading" && !profile()) main = h("div", { class: "welcome" }, h("h1", null, APP.name), h("p", { class: "lead" }, TXT.connecting));
+  else if (!profile() || S.editProfile) main = VIEWS.welcome();
+  else main = [VIEWS.shell(), VIEWS[S.view]()];
+  mount(appEl, main);
+  document.body.classList.toggle("has-nav", !!profile() && !S.editProfile);
+  var bar = nav();
+  if (bar) { bar.hidden = !(profile() && !S.editProfile); if (!bar.hidden) mount(bar, VIEWS.nav()); }
+  if (S.view === "treino" && profile() && !S.editProfile && VIEWS.afterTreino) VIEWS.afterTreino();
+  restoreFocus(keep);
+}
+
+/* @module sheet @layer 5  Folha inferior (diálogo): foco preso, Esc fecha, foco volta ao fechar */
+var SHEET = null;
+var FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), canvas[tabindex], [href], [tabindex]:not([tabindex="-1"])';
+function $(id) { return document.getElementById(id); }
+
+/* o: { id, title, body (Raw), focus (id do campo inicial), onClose } */
+function openSheet(o) {
+  closeSheet();
+  var back = document.createElement("div");
+  back.className = "sheet-back"; back.id = o.id || "sheet";
+  back.innerHTML = html(h("div", { class: cls("sheet"), role: "dialog", "aria-modal": "true", "aria-labelledby": "sheetTitle" },
+    h("span", { class: "sheet__grip", "aria-hidden": "true" }), h("h2", { id: "sheetTitle", class: "sheet__title" }, o.title), o.body));
+  document.body.appendChild(back);
+  SHEET = { el: back, last: document.activeElement, prevOverflow: document.body.style.overflow, onClose: o.onClose || null };
+  document.body.style.overflow = "hidden";
+  back.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.stopPropagation(); closeSheet(); return; }
+    if (e.key !== "Tab") return;
+    var items = back.querySelectorAll(FOCUSABLE);
+    if (!items.length) return;
+    var first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  back.addEventListener("click", function (e) { if (e.target === back) closeSheet(); });
+  var target = (o.focus && $(o.focus)) || back.querySelector(FOCUSABLE);
+  if (target) target.focus();
+  return back;
+}
+function closeSheet() {
+  if (!SHEET) return;
+  var s = SHEET; SHEET = null;
+  s.el.remove(); document.body.style.overflow = s.prevOverflow;
+  if (s.onClose) s.onClose();
+  if (s.last && s.last.focus && document.contains(s.last)) s.last.focus();
+}
+function sheetActions(buttons) { return h("div", { class: "sheet__actions" }, buttons); }
+
+/* @module toast @layer 5  Aviso curto com ação opcional (ex.: Desfazer) */
+var TOAST = { el: null, timer: 0 };
+function hideToast() { clearTimeout(TOAST.timer); if (TOAST.el) { TOAST.el.remove(); TOAST.el = null; } }
+/* o: { action: "Desfazer", onAction: fn } */
+function toast(message, o) {
+  o = o || {};
+  hideToast();
+  var el = document.createElement("div");
+  el.className = "toast"; el.setAttribute("role", "status");
+  el.innerHTML = html([h("span", null, message), o.action ? h("button", { type: "button", class: "toast__action", id: "toastAction" }, o.action) : null]);
+  document.body.appendChild(el);
+  TOAST.el = el;
+  var b = el.querySelector("#toastAction");
+  if (b) b.addEventListener("click", function () { hideToast(); if (o.onAction) o.onAction(); });
+  TOAST.timer = setTimeout(hideToast, TIMING.toastMs);
+}
+
+/* @module corpo @layer 6  Aba Corpo: alterna entre Medidas e Fotos */
+function corpoView() {
+  return [segmented([["med", "Medidas"], ["fotos", "Fotos"]], S.corpo, "corpotab", "Seção do corpo", "u-mt-1"), S.corpo === "fotos" ? fotosView() : medView()];
+}
+registerView("corpo", corpoView);
+
+/* @module fotos @layer 6  Corpo > Fotos: início, atual e comparação */
+function photoCaption(set, pose) { return poseLabel(pose) + " (" + setLabel(set) + ")"; }
+function photoSlot(set, p) {
+  var f = photoAt(S.docs, set, p.k), id = docIds.photo(set, p.k), locked = set === "inicio" && f && S.unlock !== id;
+  var openAttrs = { type: "button", "data-act": "viewfoto", "data-id": id, "aria-label": "Ver foto em tela cheia: " + p.l + ", " + setLabel(set) };
+  var inner = f ? h("img", { src: f.img, alt: "Foto de " + p.l.toLowerCase() + " (" + setLabel(set) + ") de " + shortDate(f.date) }) : h("span", null, "Tocar para", raw("<br>"), "enviar");
+  var box = locked
+    ? h("button", { type: "button", class: "pic pic--has", "data-act": "viewfoto", "data-id": id, "aria-label": openAttrs["aria-label"] }, inner)
+    : h("label", { class: cls("pic", f && "pic--has") }, inner,
+      h("input", { type: "file", accept: "image/*", "data-photo": set + ":" + p.k, "aria-label": (f ? "Trocar" : "Enviar") + " foto de " + photoCaption(set, p.k).toLowerCase() }));
+  var actions = [];
+  if (f && !locked) actions.push(btn("Enquadrar", { act: "adjfoto", data: { id: id } }));
+  if (f && set === "inicio") actions.push(btn(locked ? "Substituir" : "Cancelar", { act: "unlock", data: { id: id } }));
+  if (f && set === "atual") actions.push(btn(S.confirm === id ? "Confirmar" : "Remover", { act: "delfoto", data: { id: id }, kind: S.confirm === id ? "danger" : "ghost" }));
+  return h("div", { class: "slot" },
+    f ? h("button", { type: "button", class: "slot__date", "data-act": "photodate", "data-id": id, "aria-label": "Alterar data da foto de " + p.l.toLowerCase() + ", atualmente " + longDate(f.date) }, h("span", null, p.l), h("span", null, shortDate(f.date), icon("pencil", 14)))
+      : h("span", { class: "slot__label" }, p.l),
+    h("div", { class: "pic-wrap" }, box, f && !locked ? h("button", openAttrsWithClass(openAttrs, "pic-zoom"), icon("expand", 18)) : null),
+    actions.length ? h("div", { class: "slot__btns" }, actions) : null);
+}
+function openAttrsWithClass(a, c) { var o = {}; Object.keys(a).forEach(function (k) { o[k] = a[k]; }); o.class = c; return o; }
+
+function comparison() {
+  var blocks = [], any = false, ma = null, mb = null;
+  POSES.forEach(function (p) {
+    var a = photoAt(S.docs, "inicio", p.k), b = photoAt(S.docs, "atual", p.k);
+    if (!a || !b) return;
+    any = true;
+    if (!ma) { ma = measureNear(S.docs, a.date); mb = measureNear(S.docs, b.date); }
+    blocks.push(h("h3", { class: "cmp__pose" }, p.l), h("div", { class: "cmp" },
+      h("figure", null, h("figcaption", null, "Início · " + shortDate(a.date)), h("div", { class: "pic pic--has" }, h("img", { src: a.img, alt: p.l + " no início" }))),
+      h("figure", null, h("figcaption", null, "Atual · " + shortDate(b.date)), h("div", { class: "pic pic--has" }, h("img", { src: b.img, alt: p.l + " atual" })))));
+  });
+  if (!any) return emptyState("camera", "Envie as fotos de início e as fotos atuais da mesma pose (frente, lado ou costas) para ver a comparação aqui.");
+  var rows = [];
+  if (ma && mb && ma !== mb) METRICS.forEach(function (m) {
+    if (ma.v[m.k] != null && mb.v[m.k] != null) rows.push(recordRow(m.label, fmt(ma.v[m.k]) + " → " + fmt(mb.v[m.k]) + " " + m.unit + " · " + delta(ma.v[m.k], mb.v[m.k]) + " " + m.unit));
+  });
+  return [blocks, rows.length
+    ? [sectionTitle("Medidas no mesmo período", { class: "section-title u-mt-6" }), h("ul", { class: "list" }, rows), noteText("Usei as anotações de medidas mais próximas de cada data (até 7 dias de diferença).", "u-mt-2")]
+    : noteText("Anote o peso e as medidas em Medidas, perto das datas das fotos, para ver os números ao lado delas.", "u-mt-3")];
+}
+function fotosView() {
+  return [
+    screenTitle("Fotos de progresso", "Mesma luz, mesma distância, mesma roupa, de pé e relaxado."),
+    S.mode === "db" ? null : h("p", { class: "banner banner--info", role: "note" }, "As fotos ficam salvas só neste aparelho. Use Salvar cópia, com as fotos marcadas, ou o backup no Drive para não perdê-las."),
+    h("section", { class: "card u-mt-3" }, h("h3", null, "Início"),
+      noteText("Ponto de partida fixo. Antes de enviar, escolha lá em cima a data em que as fotos foram tiradas. Para trocar, toque em Substituir."),
+      h("div", { class: "photo-grid" }, POSES.map(function (p) { return photoSlot("inicio", p); }))),
+    h("section", { class: "card u-mt-3" }, h("h3", null, "Atual"),
+      noteText("Cada vez que enviar uma foto nova, ela substitui a atual anterior. A data usada é a do dia escolhido lá em cima (" + longDate(S.date) + ")."),
+      h("div", { class: "photo-grid" }, POSES.map(function (p) { return photoSlot("atual", p); })),
+      noteText("As fotos ficam na sua área privada e são reduzidas para caber no espaço.", "u-mt-3")),
+    sectionTitle("Comparação", { class: "section-title u-mt-6" }), h("div", { id: "cmpBox" }, comparison())
+  ];
+}
+
+/* @module hist @layer 6  Aba Histórico: calendário, detalhe do dia e maiores cargas */
+function sessionsOn(date) {
+  return sessionList(S.docs).filter(function (d) { return d.date === date; });
+}
+function dayDetail(ds) {
+  var sessions = sessionsOn(ds), p = ds.split("-").map(Number), wd = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"][new Date(p[0], p[1] - 1, p[2]).getDay()];
+  return [
+    sectionTitle(wd + " " + shortDate(ds)),
+    sessions.length ? h("div", { class: "list" }, sessions.map(function (d) {
+      var done = 0, rows = [];
+      Object.keys(d.sets).forEach(function (k) {
+        var used = d.sets[k].filter(hasData);
+        done += d.sets[k].filter(function (x) { return x.done; }).length;
+        if (used.length) rows.push([nameOf(k), fmtSets(hasOwn(PLAN.tracking, k) ? PLAN.tracking[k] : "load", used)]);
+      });
+      var sid = docIds.session(d.date, d.day), sure = S.confirm === "ses:" + sid;
+      return h("details", { class: "session", open: true }, h("summary", null, h("span", null, PLAN.days[d.day].title), h("span", null, plural(done, "série", "séries"))), defList(rows),
+        h("div", { class: "session__foot" }, btn(sure ? "Confirmar exclusão" : "Excluir este treino", { act: "delsession", data: { id: sid }, kind: sure ? "danger" : "ghost", label: (sure ? "Confirmar exclusão do treino de " : "Excluir o treino de ") + shortDate(d.date) })));
+    })) : emptyState("calendar", "Nenhum treino registrado neste dia."),
+    h("div", { class: "ex__actions" }, btn("Abrir este dia", { act: "goday", data: { date: ds } }))
+  ];
+}
+function calendarView() {
+  var y = S.hm.y, mo = S.hm.m, off = (new Date(y, mo, 1).getDay() + 6) % 7, nd = new Date(y, mo + 1, 0).getDate(), td = trainedDates(S.docs), today = todayStr(), count = 0, cells = [];
+  for (var i = 0; i < off; i++) cells.push(h("span", { class: "cal__empty" }));
+  for (var d = 1; d <= nd; d++) {
+    var ds = y + "-" + pad2(mo + 1) + "-" + pad2(d), trained = !!td[ds];
+    if (trained) count++;
+    cells.push(h("button", { type: "button", class: cls("cal__day", ds === today && "is-today", ds === S.hsel && "is-selected"), "data-act": "calday", "data-date": ds,
+      "aria-label": d + " de " + MONTHS[mo].toLowerCase() + (trained ? ", treino" : ", sem treino"), "aria-pressed": String(ds === S.hsel) },
+      h("span", null, d), h("i", { class: cls("cal__dot", trained && "is-on") })));
+  }
+  return [
+    h("div", { class: "cal-head" }, iconBtn("prev", { label: "Mês anterior", act: "calprev" }), h("b", null, MONTHS[mo] + " " + y), iconBtn("next", { label: "Próximo mês", act: "calnext" })),
+    h("div", { class: "cal", role: "group", "aria-label": "Calendário de treinos" },
+      DAYS.map(function (k) { return h("span", { class: "cal__week" }, DAY_LABEL[k]); }), cells),
+    noteText(count + (count === 1 ? " dia treinado" : " dias treinados") + " em " + MONTHS[mo].toLowerCase() + ".", "u-mt-2")
+  ];
+}
+function bestLoadsView() {
+  var best = bestLoads(S.docs, PLAN.tracking, PLAN.canon), keys = Object.keys(best).sort(function (a, b) { return nameOf(a).localeCompare(nameOf(b), "pt"); });
+  return [sectionTitle("Maiores cargas", { class: "section-title u-mt-6" }),
+    keys.length ? h("ul", { class: "list" }, keys.map(function (k) { return recordRow(nameOf(k), fmt(best[k].kg) + " kg × " + (fmt(best[k].reps) || "–")); }))
+      : emptyState("chart", "Quando você marcar séries com carga, a maior de cada exercício aparece aqui.")];
+}
+function histView() {
+  return [screenTitle("Histórico"), sectionTitle("Calendário"), calendarView(),
+    S.hsel ? dayDetail(S.hsel) : noteText("Toque em um dia para ver o que foi feito.", "u-mt-3"), bestLoadsView()];
+}
+registerView("hist", histView);
+
+/* @module med @layer 6  Corpo > Medidas: anotação do dia, resumo e gráfico do peso */
+function weightChart(points) {
+  if (points.length < 2) return noteText("O gráfico do peso aparece a partir da segunda pesagem.", "u-mt-2");
+  var W = 300, H = 170, pl = 44, pr = 12, pt = 34, pb = 28;
+  var t = points.map(function (d) { return new Date(d.date + "T00:00:00").getTime(); }), t0 = t[0], t1 = t[t.length - 1];
+  var vs = points.map(function (d) { return d.v.peso; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), n = points.length - 1;
+  function X(i) { return pl + (t1 === t0 ? 0.5 : (t[i] - t0) / (t1 - t0)) * (W - pl - pr); }
+  function Y(v) { return hi === lo ? pt + (H - pt - pb) / 2 : pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb); }
+  var svg = [];
+  svg.push('<line class="chart__grid" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(hi) + '" y2="' + Y(hi) + '"/>');
+  svg.push('<text class="chart__txt" x="' + (pl - 6) + '" y="' + (Y(hi) + 4) + '" text-anchor="end">' + esc(fmt(hi)) + '</text>');
+  if (hi !== lo) {
+    svg.push('<line class="chart__grid" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(lo) + '" y2="' + Y(lo) + '"/>');
+    svg.push('<text class="chart__txt" x="' + (pl - 6) + '" y="' + (Y(lo) + 4) + '" text-anchor="end">' + esc(fmt(lo)) + '</text>');
+  }
+  svg.push('<polyline class="chart__line" points="' + points.map(function (d, i) { return X(i) + "," + Y(d.v.peso); }).join(" ") + '"/>');
+  points.forEach(function (d, i) { svg.push('<circle class="chart__dot" cx="' + X(i) + '" cy="' + Y(d.v.peso) + '" r="' + (i === n ? 5 : 3.5) + '"/>'); });
+  svg.push('<text class="chart__val" x="' + (W - pr) + '" y="14" text-anchor="end">Atual: ' + esc(fmt(vs[n])) + ' kg</text>');
+  svg.push('<text class="chart__txt" x="' + X(0) + '" y="' + (H - 8) + '" text-anchor="start">' + esc(shortDate(points[0].date)) + '</text>');
+  svg.push('<text class="chart__txt" x="' + X(n) + '" y="' + (H - 8) + '" text-anchor="end">' + esc(shortDate(points[n].date)) + '</text>');
+  return h("div", { class: "chart" }, raw('<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Gráfico do peso ao longo do tempo">' + svg.join("") + "</svg>"));
+}
+function measureSummary() {
+  var list = measureList(S.docs);
+  if (!list.length) return emptyState("ruler", "Anote o peso e as medidas de hoje. Depois da segunda anotação aparecem a variação e o gráfico do peso.");
+  var rows = [];
+  METRICS.forEach(function (m) {
+    var pts = list.filter(function (d) { return d.v[m.k] != null; });
+    if (!pts.length) return;
+    var first = pts[0].v[m.k], last = pts[pts.length - 1].v[m.k];
+    rows.push(recordRow(m.label, pts.length > 1 ? fmt(first) + " → " + fmt(last) + " " + m.unit + " · " + delta(first, last) + " " + m.unit : fmt(last) + " " + m.unit));
+  });
+  return [
+    sectionTitle("Desde o início"), h("ul", { class: "list" }, rows),
+    weightChart(list.filter(function (d) { return d.v.peso != null; })),
+    sectionTitle("Anotações", { class: "section-title u-mt-6" }),
+    h("div", { class: "list" }, list.slice().reverse().map(function (d) {
+      var items = METRICS.filter(function (m) { return d.v[m.k] != null; }).map(function (m) { return [m.label, fmt(d.v[m.k]) + " " + m.unit]; });
+      return h("details", { class: "session" }, h("summary", null, h("span", null, shortDate(d.date)), h("span", null, d.v.peso != null ? fmt(d.v.peso) + " kg" : "só medidas")), defList(items));
+    }))
+  ];
+}
+function measureForm() {
+  var d = S.docs[docIds.measure(S.date)], v = d ? d.v : {};
+  return h("section", { class: "card u-mt-3" },
+    h("h3", null, "Medidas de " + shortDate(S.date)),
+    h("div", { class: "grid2" }, METRICS.map(function (m) {
+      return field(m.label, { id: "m-" + m.k, inputmode: "decimal", autocomplete: "off", "data-m": m.k, placeholder: fmt(previousMeasure(S.docs, S.date, m.k)), value: fmt(v[m.k]) }, { opt: m.unit, hint: m.hint });
+    })));
+}
+function medView() {
+  return [screenTitle("Peso e medidas", "Anote a cada 1 a 2 semanas, no mesmo dia, no mesmo horário e com a mesma roupa."), measureForm(), h("div", { id: "medSummary", class: "u-mt-6" }, measureSummary())];
+}
+function refreshMeasureSummary() { var el = $("medSummary"); if (el) mount(el, measureSummary()); }
+
+/* @module organizar @layer 6  Aba Organizar: montar os exercícios de cada dia */
+function restOptions() { return REST_KEYS.map(function (k) { return [k, REST_LABEL[k]]; }); }
+
+function planRow(e, i, count) {
+  var conf = S.confirm === "ex:" + e.id;
+  return h("li", { class: "row row--plan" },
+    h("div", { class: "row__main" }, h("b", null, (i + 1) + ". " + e.name), h("span", null, describeExercise(e) + (e.note ? " · " + e.note : ""))),
+    h("div", { class: "row__btns" },
+      iconBtn("up", { label: "Subir " + e.name, act: "bup", data: { id: e.id }, disabled: i === 0, size: 20 }),
+      iconBtn("down", { label: "Descer " + e.name, act: "bdown", data: { id: e.id }, disabled: i === count - 1, size: 20 }),
+      btn("Editar", { act: "bedit", data: { id: e.id }, label: "Editar " + e.name }),
+      btn(conf ? "Confirmar" : "Excluir", { act: "bdel", data: { id: e.id }, kind: conf ? "danger" : "ghost", label: (conf ? "Confirmar exclusão de " : "Excluir ") + e.name })));
+}
+function exerciseForm(f, list) {
+  var editing = !!S.edit, musc = f.kind === "musc";
+  return h("section", { class: "card form", id: "bform" },
+    h("h3", null, editing ? "Editar exercício" : "Adicionar exercício"),
+    h("label", { class: "field", "for": "bf-name" }, h("span", { class: "field__label" }, "Nome do exercício"),
+      h("input", { id: "bf-name", list: "exlist", autocomplete: "off", maxlength: LIMITS.name, value: f.name })),
+    h("datalist", { id: "exlist" }, list.map(function (it) { return h("option", { value: it.name }); })),
+    segmented(KIND_ORDER.map(function (k) { return [k, KIND_LABEL[k]]; }), f.kind, "bkind", "Tipo de exercício"),
+    h("div", { class: "grid2", id: "bf-musc", hidden: !musc },
+      field("Séries", { id: "bf-sets", inputmode: "numeric", autocomplete: "off", maxlength: 2, value: f.sets }),
+      field("Repetições", { id: "bf-reps", autocomplete: "off", maxlength: LIMITS.repsText, placeholder: "10 ou 8-12", value: f.reps }),
+      selectField("Descanso entre séries", "bf-rest", restOptions(), f.rest, { className: "field--full" })),
+    h("div", { class: "grid2", id: "bf-min", hidden: musc },
+      field("Tempo", { id: "bf-time", inputmode: "numeric", autocomplete: "off", maxlength: 3, value: f.min }, { opt: "min" })),
+    field("Observação", { id: "bf-note", maxlength: LIMITS.note, autocomplete: "off", value: f.note }, { opt: "opcional" }),
+    h("p", { class: "form__err", id: "bf-err", role: "alert" }),
+    h("div", { class: "form__actions" },
+      btn(editing ? "Salvar alteração" : "Adicionar ao dia", { kind: "primary", act: "badd" }),
+      editing ? btn("Cancelar", { act: "bcancel" }) : null));
+}
+function savedList(list) {
+  if (!list.length) return null;
+  return [
+    sectionTitle("Sua lista de exercícios"),
+    noteText("Toque num nome para usar no formulário. Todo exercício que você adiciona fica salvo aqui."),
+    h("div", { class: "chips" }, list.map(function (it, i) { return h("button", { type: "button", class: "chip", "data-act": "usels", "data-i": i }, it.name); })),
+    h("details", { class: "howto" }, h("summary", null, "Remover da lista"),
+      h("div", { class: "chips" }, list.map(function (it, i) { return h("button", { type: "button", class: "chip chip--remove", "data-act": "lsdel", "data-i": i, "aria-label": "Remover " + it.name + " da lista" }, it.name + " ✕"); })),
+      noteText("Remover da lista não apaga o exercício dos seus dias nem do histórico.", "u-mt-2"))
+  ];
+}
+function dayTools(d, count) {
+  var others = DAYS.filter(function (x) { return x !== d; }), conf = S.confirm === "day:" + d;
+  return [
+    sectionTitle("Organizar o dia"),
+    h("div", { class: "row2" },
+      selectField("Copiar para o dia", "bcopyto", others.map(function (x) { return [x, DAY_NAME[x]]; }), others[0], { aria: "Copiar para o dia", className: "field--bare" }),
+      btn("Copiar exercícios para lá", { act: "bcopy", disabled: !count })),
+    h("div", { class: "ex__actions" }, btn(conf ? "Confirmar: limpar o dia" : "Limpar este dia", { act: "bclear", kind: conf ? "danger" : "ghost", disabled: !count }))
+  ];
+}
+function organizarView() {
+  var d = planDayKey(), pd = planDoc(false) || { days: {}, titles: {}, list: [] }, arr = (pd.days || {})[d] || [], list = pd.list || [];
+  S.bd = d;
+  if (!S.form) S.form = formFromExercise(null);
+  return [
+    dayStrip(d, "data-bday", "Dia da semana"),
+    screenTitle("Organizar " + DAY_NAME[d].toLowerCase(), "Escreva os exercícios do dia. O treino aparece na aba Treino, pronto para preencher."),
+    field("Nome do treino", { id: "bt", maxlength: LIMITS.title, autocomplete: "off", value: (pd.titles || {})[d] || "" }, { opt: "opcional, ex.: Peito e tríceps", className: "u-mt-3" }),
+    sectionTitle("Exercícios do dia", { class: "section-title u-mt-6" }),
+    arr.length ? h("ul", { class: "list" }, arr.map(function (e, i) { return planRow(e, i, arr.length); }))
+      : emptyState("halter", "Ainda não tem exercícios neste dia. Use o formulário abaixo. Um dia sem exercícios fica como dia livre."),
+    exerciseForm(S.form, list),
+    savedList(list),
+    dayTools(d, arr.length)
+  ];
+}
+
+/* ---- leitura e atualização do formulário ---- */
+function readForm() {
+  function val(id) { var el = $(id); return el ? el.value : ""; }
+  return { name: val("bf-name"), kind: S.form ? S.form.kind : "musc", sets: val("bf-sets"), reps: val("bf-reps"), min: val("bf-time"), rest: val("bf-rest") || "mid", note: val("bf-note") };
+}
+function setKindInDom(k) {
+  if (S.form) S.form.kind = k;
+  var group = appEl.querySelector(".seg");
+  if (group) Array.prototype.forEach.call(group.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === k)); });
+  var musc = $("bf-musc"), min = $("bf-min");
+  if (musc) musc.hidden = k !== "musc";
+  if (min) min.hidden = k === "musc";
+}
+function fillFormFromListItem(it) {
+  function set(id, v) { var el = $(id); if (el) el.value = v; }
+  set("bf-sets", it.sets); set("bf-reps", it.reps); set("bf-time", it.min); set("bf-rest", it.rest);
+  setKindInDom(it.kind);
+}
+registerView("organizar", organizarView);
+
+/* @module shell @layer 6  Cabeçalho (marca, status, menu), navegador de data e barra de navegação inferior */
+function statusText() {
+  if (S.status) return S.status;
+  return S.mode === "loading" ? TXT.connecting : currentModeLabel();
+}
+function menuHtml() {
+  return h("div", { class: "menu", role: "menu" },
+    [["prof", "Aparência"], ["exp", "Salvar cópia"], ["imp", "Restaurar cópia"], ["bk", "Backup no Drive"]].map(function (m) {
+      return h("button", { type: "button", role: "menuitem", class: "menu__item", "data-act": m[0] }, m[1]);
+    }));
+}
+function dateNav() {
+  var d = S.date, isToday = d === todayStr();
+  return h("div", { class: "datenav" },
+    iconBtn("prev", { label: "Dia anterior", act: "dateprev" }),
+    h("label", { class: "datenav__pick" }, h("span", null, weekdayLabel(d) + " " + shortDate(d), isToday ? h("em", null, " · hoje") : null),
+      h("input", { type: "date", id: "date", value: d, "aria-label": "Data do treino" })),
+    iconBtn("next", { label: "Próximo dia", act: "datenext" }),
+    isToday ? null : btn("Hoje", { act: "datetoday", className: "datenav__today" }));
+}
+function saveBanner() {
+  return h("div", { class: "banner banner--action", id: "saveErr", role: "alert" }, h("span", null, TXT.saveFailed), btn("Tentar de novo", { act: "retrysave" }));
+}
+/* Mostra ou tira o aviso de erro de gravação sem redesenhar a tela (quem digita não perde o foco). */
+function syncSaveBanner() {
+  var old = $("saveErr"), top = appEl.querySelector(".top");
+  if (!hasSaveFailure()) { if (old) old.remove(); return; }
+  if (old || !top) return;
+  var box = document.createElement("div"); mount(box, saveBanner());
+  top.parentNode.insertBefore(box.firstChild, top.nextSibling);
+}
+HOOKS.saveState = syncSaveBanner;
+function shellView() {
+  var showDate = S.view === "treino" || S.view === "corpo";
+  return [
+    h("header", { class: "top" },
+      h("div", null, h("h1", null, APP.name), h("p", { class: "top__status", id: "status", role: "status" }, statusText())),
+      h("div", { class: "top__menu" }, iconBtn("dots", { label: "Mais opções", act: "more", expanded: !!S.menu }), S.menu ? menuHtml() : null)),
+    hasSaveFailure() ? saveBanner() : null,
+    S.loadError ? h("p", { class: "banner", role: "alert" }, S.loadError) : null,
+    showDate ? dateNav() : null
+  ];
+}
+function navView() {
+  return NAV.map(function (n) {
+    return h("button", { type: "button", class: cls("nav__item", !n.icon && "nav__item--text"), "data-view": n.id, "aria-current": S.view === n.id ? "page" : null, "aria-label": n.label },
+      n.icon ? icon(n.icon, 24) : null, h("span", null, n.label));
+  });
+}
+registerView("shell", shellView);
+registerView("nav", navView);
+
+/* @module treino @layer 6  Aba Treino: exercícios do dia, séries e progresso */
+function targetLine(ex) {
+  if (ex.tracking === "min") return [h("b", null, ex.min + " min"), " · " + KIND_LABEL[ex.kind]];
+  return [h("b", null, ex.sets + " × " + repsLabel(ex)), " · descanso " + restLabel(ex)];
+}
+function reachedTop(ex, last) {
+  return ex.tracking === "load" && ex.reps[1] > 0 && last.sets.length >= ex.sets && last.sets.every(function (s) { return s.reps >= ex.reps[1] && s.kg > 0; });
+}
+function setRow(ex, s, i, last) {
+  var ph = placeholders(ex, i, last), isMin = ex.tracking === "min", base = { inputmode: "decimal", autocomplete: "off", "data-ex": ex.id, "data-i": i, class: "set-input" };
+  function input(f, id, aria, place, val) {
+    var a = {}; Object.keys(base).forEach(function (k) { a[k] = base[k]; });
+    a.id = id; a["data-f"] = f; a["aria-label"] = aria + ", série " + (i + 1); a.placeholder = fmt(place); a.value = fmt(val);
+    return h("input", a);
+  }
+  return h("div", { class: cls("set", isMin && "set--one", s.done && "is-done"), "data-ex": ex.id, "data-i": i },
+    h("span", { class: "set__n" }, i + 1),
+    isMin ? null : input("kg", "kg-" + ex.id + "-" + i, "Carga em kg", ph.kg, s.kg),
+    input("reps", "rp-" + ex.id + "-" + i, isMin ? "Minutos" : "Repetições", ph.reps, s.reps),
+    h("button", { type: "button", class: "check", "data-act": "chk", "data-ex": ex.id, "data-i": i, "aria-pressed": String(s.done), "aria-label": "Série " + (i + 1) + " feita" }, icon("check", 20)));
+}
+function skippedCard(ex, n) {
+  return h("section", { class: "ex ex--skipped card", "data-ex": ex.id },
+    h("div", { class: "ex__head" }, h("span", { class: "ex__n" }, n),
+      h("div", null, h("h3", null, ex.name), h("p", { class: "ex__target" }, targetLine(ex))),
+      h("span", { class: "ex__badge ex__badge--skip" }, "Pulado hoje")),
+    h("p", { class: "ex__note" }, "Sem séries neste dia. O exercício continua no seu treino."),
+    h("div", { class: "ex__actions" }, btn("Desfazer", { act: "unskip", data: { ex: ex.id } })));
+}
+function exerciseCard(ex, n) {
+  if (isSkipped(S.docs, S.date, S.day, ex.id)) return skippedCard(ex, n);
+  var last = lastFor(S.docs, ex, S.date, sessionId(), PLAN.canon), rows = sessionSets(ex, false), isMin = ex.tracking === "min";
+  return h("section", { class: "ex card", "data-ex": ex.id },
+    h("div", { class: "ex__head" }, h("span", { class: "ex__n" }, n),
+      h("div", null, h("h3", null, ex.name), h("p", { class: "ex__target" }, targetLine(ex)), ex.note ? h("p", { class: "ex__note" }, ex.note) : null),
+      h("span", { class: "ex__badge" }, icon("check", 16), " Feito")),
+    last ? h("p", { class: "last" }, h("em", null, "Última vez (" + shortDate(last.date) + "): "), fmtSets(ex.tracking, last.sets)) : null,
+    last && reachedTop(ex, last) ? h("p", { class: "ex__tip" }, "Você chegou ao topo da faixa. Hoje tente uma carga um pouco maior.") : null,
+    h("div", { class: "sets" },
+      h("div", { class: cls("set-head", isMin && "set--one") }, h("span", null, "Série"), isMin ? h("span", null, "minutos") : [h("span", null, "kg"), h("span", null, "reps")], h("span", null)),
+      rows.map(function (s, i) { return setRow(ex, s, i, last); })),
+    h("div", { class: "ex__actions" },
+      isMin ? null : btn("+ série", { act: "add", data: { ex: ex.id } }),
+      isMin ? null : btn(S.confirm === "rm:" + ex.id ? "Confirmar" : "− série", { act: "rm", data: { ex: ex.id }, disabled: rows.length <= 1, kind: S.confirm === "rm:" + ex.id ? "danger" : "ghost" }),
+      btn(S.confirm === "skip:" + ex.id ? "Confirmar" : "Pular hoje", { act: "skip", data: { ex: ex.id }, kind: S.confirm === "skip:" + ex.id ? "danger" : "ghost" })));
+}
+function howtoBlock() {
+  return h("details", { class: "howto" }, h("summary", null, "Como usar o app"), h("ul", null, APP.howto.map(function (t) { return h("li", null, t); })));
+}
+function treinoView() {
+  var info = PLAN.days[S.day], head = [
+    dayStrip(S.day, "data-day", "Dia do treino"),
+    screenTitle(info.title, DAY_NAME[S.day] + " · " + (info.free ? "sem treino" : info.count + (info.count === 1 ? " exercício" : " exercícios")))
+  ];
+  if (info.free) {
+    return [head, emptyState("halter", "Nenhum exercício organizado para " + DAY_NAME[S.day].toLowerCase() + ". Se for dia de descanso, é só deixar assim.",
+      btn("Organizar " + DAY_NAME[S.day].toLowerCase(), { kind: "primary", block: true, act: "buildday" })), howtoBlock()];
+  }
+  return [head,
+    h("div", { class: "prog", id: "prog" }, h("div", { class: "prog__row" }, h("span", { id: "progText" })), h("div", { class: "prog__bar" }, h("i", { id: "progFill" }))),
+    h("div", { class: "cards" }, info.exercises.map(function (e, i) { return exerciseCard(e, i + 1); })),
+    h("div", { class: "ex__actions u-mt-4" }, btn("Organizar este dia", { act: "buildday" })),
+    howtoBlock()];
+}
+function updateProgress() {
+  var total = 0, done = 0;
+  PLAN.days[S.day].exercises.forEach(function (ex) {
+    if (isSkipped(S.docs, S.date, S.day, ex.id)) return;   /* pulado: fora da conta */
+    var rows = sessionSets(ex, false), d = rows.filter(function (s) { return s.done; }).length;
+    total += rows.length; done += d;
+    var el = appEl.querySelector('.ex[data-ex="' + ex.id + '"]');
+    if (el) el.classList.toggle("is-complete", d === rows.length);
+  });
+  var t = $("progText"), f = $("progFill"), p = $("prog");
+  var all = total > 0 && done === total;
+  if (t) t.textContent = total === 0 ? "Todos os exercícios pulados hoje" : all ? "Treino concluído" : done + " de " + total + " séries";
+  if (f) f.style.width = (total ? (done / total) * 100 : 0) + "%";
+  if (p) p.classList.toggle("is-done", all);
+}
+registerView("treino", treinoView);
+VIEWS.afterTreino = updateProgress;
+
+/* @module welcome @layer 6  Tela inicial e Aparência: cor do app e modo claro ou noturno */
+function welcomeView() {
+  var cur = profile(), ob = S.ob || (S.ob = { color: cur ? cur.color : "azul", theme: cur ? (cur.theme || "auto") : "auto" });
+  return h("div", { class: "welcome" },
+    h("h1", null, APP.name),
+    h("p", { class: "lead" }, cur ? "Troque a cor e a aparência do app quando quiser." : "Organize o seu treino do seu jeito e acompanhe cada série."),
+    sectionTitle("Cor do app"),
+    h("div", { class: "swatches", role: "group", "aria-label": "Cor do app" }, PALETTE.map(function (p) {
+      return h("button", { type: "button", class: "swatch", "data-act": "obcolor", "data-v": p.k, "aria-pressed": String(ob.color === p.k) }, h("i", { "aria-hidden": "true" }), p.l);
+    })),
+    sectionTitle("Aparência", { class: "section-title u-mt-6" }),
+    segmented(THEMES, ob.theme, "obtheme", "Aparência"),
+    noteText("Automático segue o modo claro ou noturno do seu aparelho.", "u-mt-2"),
+    btn(cur ? "Salvar" : "Começar", { kind: "primary", block: true, act: "obgo", className: "u-mt-6" }),
+    cur ? btn("Cancelar", { block: true, act: "obcancel", className: "u-mt-2" }) : noteText("Entrar com e-mail para usar em outros aparelhos: em breve.", "u-mt-4 u-center"));
+}
+registerView("welcome", welcomeView);
+
+/* @module appearance @layer 7  Cor e modo claro ou noturno (aplica no <html> e lembra no aparelho) */
+function remember(key, value) { try { localStorage.setItem(APP.ls + ":" + key, value); } catch (e) {} }
+function recall(key) { try { return localStorage.getItem(APP.ls + ":" + key); } catch (e) { return null; } }
+
+function applyColor(c) {
+  var k = PALETTE.some(function (p) { return p.k === c; }) ? c : "azul";
+  document.documentElement.setAttribute("data-color", k);
+  remember("cor", k);
+}
+function applyTheme(m) {
+  var k = m === "light" || m === "dark" ? m : "auto";
+  if (k === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", k);
+  remember("tema", k);
+}
+function applyLook(p) { applyColor(p && p.color); applyTheme(p && p.theme); }
+/* Antes de carregar os dados, usa o que o aparelho lembra para a tela não piscar. */
+function restoreLook() {
+  var c = recall("cor"), t = recall("tema");
+  if (c) applyColor(c);
+  if (t) applyTheme(t);
+}
+
+/* @module backup @layer 7  Backup automático no Google Drive (via link de script do Google), com cópia das fotos */
+var BK = { url: "", last: "", err: false, t: 0, pend: false, isNew: false };
+function bkOk(u) { return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u); }
+function bkSaveCfg() { try { localStorage.setItem(APP.ls + ":bk", JSON.stringify({ url: BK.url, last: BK.last })); } catch (e) {} }
+function bkReadCfg(key) {
+  try { var o = JSON.parse(localStorage.getItem(key) || "{}"); return o && typeof o === "object" && bkOk(o.url || "") ? o : null; } catch (e) { return null; }
+}
+/* Link vindo do endereço (#backup=...), do próprio app ou do app anterior (mesmo site), nessa ordem. */
+(function () {
+  var own = bkReadCfg(APP.ls + ":bk"), off = false;
+  try { off = !!JSON.parse(localStorage.getItem(APP.ls + ":bk") || "{}").off; } catch (e) {}
+  var old = APP.bkLegacy && !off ? bkReadCfg(APP.bkLegacy) : null, src = own || old;
+  if (src) { BK.url = src.url; BK.last = own && typeof own.last === "string" ? own.last : ""; if (!own) bkSaveCfg(); }
+  try {
+    var m = /[#&]backup=([^&]+)/.exec(location.hash || "");
+    if (m) {
+      var u = decodeURIComponent(m[1]);
+      if (bkOk(u)) { BK.url = u; BK.isNew = true; bkSaveCfg(); }
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    }
+  } catch (e) {}
+})();
+function bkHM(iso) { var d = new Date(iso); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function bkDM(iso) { var d = new Date(iso); return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + " às " + bkHM(iso); }
+HOOKS.statusExtra = function () { return BK.url ? (BK.err ? " · backup pendente" : BK.last ? " · backup " + bkHM(BK.last) : "") : ""; };
+function bkSoon() {
+  if (!BK.url) return;
+  BK.pend = true; clearTimeout(BK.t); BK.t = setTimeout(function () { bkSend(); }, 8000);
+}
+function bkSend() {
+  clearTimeout(BK.t); BK.pend = false;
+  if (!BK.url || !S.store || S.mode === "loading" || typeof fetch !== "function") return Promise.resolve("off");
+  var r = buildExport(true);
+  if (!r.n.s && !r.n.m && !r.n.f && !r.n.p) return Promise.resolve("vazio");
+  return fetch(BK.url, { method: "POST", mode: "no-cors", keepalive: r.text.length < 40000, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: r.text }).then(function () {
+    BK.last = new Date().toISOString(); BK.err = false; bkSaveCfg(); setStatus(currentModeLabel()); return "ok";
+  }, function () {
+    BK.err = true; setStatus(currentModeLabel()); return "erro";
+  });
+}
+(function () {
+  var prev = HOOKS.saveState;
+  HOOKS.saveState = function () { prev(); if (BK.url && !hasSaveFailure()) bkSoon(); };
+})();
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && BK.pend) bkSend(); });
+window.addEventListener("online", function () { if (BK.url && BK.err) bkSend(); });
+
+function openBackup() {
+  if (!BK.url) {
+    openSheet({ id: "bkSheet", title: "Backup no Drive", focus: "bkUrl", body: [
+      h("p", { class: "hint" }, "Cole o link do script do Google (termina em /exec). Depois de ligar, uma cópia dos seus dados vai para o seu Google Drive a cada vez que você salvar algo."),
+      h("textarea", { class: "sheet__text", id: "bkUrl", spellcheck: "false", autocapitalize: "off", autocorrect: "off", placeholder: "https://script.google.com/macros/s/.../exec", "aria-label": "Link do script" }),
+      sheetActions([btn("Fechar", { id: "dlgX" }), btn("Ligar", { kind: "primary", id: "bkOn" })]),
+      h("p", { class: "hint", id: "bkMsg", role: "status" })
+    ] });
+    $("dlgX").addEventListener("click", closeSheet);
+    $("bkOn").addEventListener("click", function () {
+      var u = $("bkUrl").value.trim();
+      if (!bkOk(u)) { $("bkMsg").textContent = "Esse link não parece certo. Ele começa com https://script.google.com/macros/s/ e termina com /exec."; return; }
+      BK.url = u; BK.err = false; bkSaveCfg(); closeSheet(); setStatus("Backup automático ligado"); bkSend();
+    });
+    return;
+  }
+  openSheet({ id: "bkSheet", title: "Backup no Drive", focus: "bkNow", body: [
+    h("p", { class: "hint", id: "bkSt", role: "status" }),
+    sheetActions([btn("Fechar", { id: "dlgX" }), btn("Enviar agora", { kind: "primary", id: "bkNow" })]),
+    h("p", { class: "hint" }, "Para desligar, o botão abaixo apaga só o link neste aparelho. O que já está no Drive continua lá."),
+    sheetActions([btn("Desligar backup", { id: "bkOff" })])
+  ] });
+  function st() { $("bkSt").textContent = "Ligado. " + (BK.last ? "Último envio: " + bkDM(BK.last) + "." : "Ainda não enviou.") + (BK.err ? " O último envio falhou, ele tenta de novo quando a conexão voltar." : ""); }
+  st();
+  $("dlgX").addEventListener("click", closeSheet);
+  $("bkNow").addEventListener("click", function () { $("bkSt").textContent = "Enviando…"; bkSend().then(st); });
+  $("bkOff").addEventListener("click", function () {
+    BK.url = ""; BK.last = ""; BK.err = false; try { localStorage.setItem(APP.ls + ":bk", JSON.stringify({ off: true })); } catch (e) {}
+    closeSheet(); setStatus("Backup automático desligado");
+  });
+}
+
+/* @module crop @layer 7  Editor de enquadramento da foto (3:4): arrastar, zoom, girar */
+var CR = null;
+function loadSrc(opt) {
+  return new Promise(function (res, rej) {
+    function viaImg(u, rev) {
+      var im = new Image();
+      im.onload = function () { if (rev) URL.revokeObjectURL(u); res({ img: im, w: im.naturalWidth, h: im.naturalHeight }); };
+      im.onerror = function () { if (rev) URL.revokeObjectURL(u); rej(new Error("img")); };
+      im.src = u;
+    }
+    if (opt.url) { viaImg(opt.url, false); return; }
+    if (window.createImageBitmap) {
+      createImageBitmap(opt.file, { imageOrientation: "from-image" }).then(function (b) { res({ img: b, w: b.width, h: b.height }); }, function () { viaImg(URL.createObjectURL(opt.file), true); });
+    } else viaImg(URL.createObjectURL(opt.file), true);
+  });
+}
+function openCrop(opt) {
+  setStatus("Abrindo foto…");
+  loadSrc(opt).then(function (src) {
+    setStatus("");
+    var other = opt.set === "atual" ? photoAt(S.docs, "inicio", opt.pose) : null, ov = null;
+    var start = function () { buildCrop(opt, src, ov); };
+    if (other) { var im = new Image(); im.onload = function () { ov = im; start(); }; im.onerror = start; im.src = other.img; } else start();
+  }, function () { setStatus("Não consegui ler essa imagem. Tente outra foto."); });
+}
+function buildCrop(opt, src, ovImg) {
+  var W = Math.round(Math.max(200, Math.min(360, window.innerWidth - 56, (window.innerHeight - 290) * 3 / 4))), H = Math.round(W * 4 / 3);
+  CR = { opt: opt, src: src, rot: 0, z: 1, tx: 0, ty: 0, ov: false, ovImg: ovImg, W: W, H: H, ptrs: {} };
+  var body = [
+    raw('<canvas id="cropC" tabindex="0" width="' + W * 2 + '" height="' + H * 2 + '" aria-label="Área da foto. Arraste para mover, use as setas do teclado para mover e + e - para aproximar."></canvas>'),
+    h("p", { class: "hint" }, "Arraste para mover. Use o controle abaixo ou dois dedos para aproximar. A foto sai em 3:4, como nas comparações."),
+    h("div", { class: "crop-row" }, h("label", { "for": "cropZ", class: "hint" }, "Zoom"), h("input", { type: "range", id: "cropZ", min: 50, max: 400, value: 100, "aria-label": "Zoom" })),
+    ovImg ? h("label", { class: "check-row" }, h("input", { type: "checkbox", id: "cropOv" }), " Mostrar a foto do início por cima para alinhar") : null,
+    sheetActions([btn("Girar", { id: "cropRot" }), btn("Centralizar", { id: "cropReset" })]),
+    sheetActions([btn("Cancelar", { id: "cropCancel" }), btn("Salvar foto", { kind: "primary", id: "cropSave" })])
+  ];
+  var back = openSheet({ id: "cropper", title: "Enquadrar foto", body: body, onClose: function () { CR = null; } });
+  var cv = document.getElementById("cropC");
+  cv.style.width = W + "px"; cv.style.height = H + "px";
+  cv.addEventListener("pointerdown", function (e) { cv.setPointerCapture(e.pointerId); CR.ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; cv.style.cursor = "grabbing"; });
+  cv.addEventListener("pointermove", function (e) {
+    var pt = CR.ptrs[e.pointerId]; if (!pt) return;
+    var ids = Object.keys(CR.ptrs);
+    if (ids.length === 1) { CR.tx += e.clientX - pt.x; CR.ty += e.clientY - pt.y; }
+    else if (ids.length === 2) {
+      var o = CR.ptrs[ids[0] === String(e.pointerId) ? ids[1] : ids[0]], d0 = Math.hypot(pt.x - o.x, pt.y - o.y), d1 = Math.hypot(e.clientX - o.x, e.clientY - o.y);
+      if (d0 > 0) CR.z = Math.min(4, Math.max(0.5, CR.z * d1 / d0));
+      CR.tx += (e.clientX - pt.x) / 2; CR.ty += (e.clientY - pt.y) / 2;
+      document.getElementById("cropZ").value = Math.round(CR.z * 100);
+    }
+    pt.x = e.clientX; pt.y = e.clientY; drawCrop();
+  });
+  function up(e) { delete CR.ptrs[e.pointerId]; cv.style.cursor = "grab"; }
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("wheel", function (e) { e.preventDefault(); setZoom(CR.z * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  cv.addEventListener("keydown", function (e) {
+    var st = e.shiftKey ? 30 : 10, k = e.key, used = true;
+    if (k === "ArrowLeft") CR.tx -= st; else if (k === "ArrowRight") CR.tx += st; else if (k === "ArrowUp") CR.ty -= st; else if (k === "ArrowDown") CR.ty += st;
+    else if (k === "+" || k === "=") setZoom(CR.z * 1.1); else if (k === "-") setZoom(CR.z / 1.1); else used = false;
+    if (used) { e.preventDefault(); drawCrop(); }
+  });
+  document.getElementById("cropZ").addEventListener("input", function (e) { setZoom(parseInt(e.target.value, 10) / 100); });
+  document.getElementById("cropRot").addEventListener("click", function () { CR.rot = (CR.rot + 90) % 360; CR.z = 1; CR.tx = 0; CR.ty = 0; document.getElementById("cropZ").value = 100; drawCrop(); });
+  document.getElementById("cropReset").addEventListener("click", function () { CR.z = 1; CR.tx = 0; CR.ty = 0; document.getElementById("cropZ").value = 100; drawCrop(); });
+  var ovc = document.getElementById("cropOv"); if (ovc) ovc.addEventListener("change", function (e) { CR.ov = e.target.checked; drawCrop(); });
+  document.getElementById("cropCancel").addEventListener("click", closeCrop);
+  document.getElementById("cropSave").addEventListener("click", saveCrop);
+  drawCrop();
+}
+function setZoom(z) { CR.z = Math.min(4, Math.max(0.5, z)); var r = document.getElementById("cropZ"); if (r) r.value = Math.round(CR.z * 100); drawCrop(); }
+function closeCrop() { closeSheet(); }
+function paintCrop(ctx, k, editor) {
+  var r = CR.rot, sw = r % 180 ? CR.src.h : CR.src.w, sh = r % 180 ? CR.src.w : CR.src.h, W = CR.W, H = CR.H;
+  var s = Math.min(W / sw, H / sh) * CR.z;
+  var mx = sw * s / 2 + W / 2 - 40, my = sh * s / 2 + H / 2 - 40;
+  CR.tx = Math.max(-mx, Math.min(mx, CR.tx)); CR.ty = Math.max(-my, Math.min(my, CR.ty));
+  ctx.save(); ctx.scale(k, k);
+  ctx.fillStyle = "#e8e8ea"; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2 + CR.tx, H / 2 + CR.ty); ctx.rotate(r * Math.PI / 180); ctx.scale(s, s);
+  ctx.drawImage(CR.src.img, -CR.src.w / 2, -CR.src.h / 2); ctx.restore();
+  if (editor) {
+    if (CR.ov && CR.ovImg) {
+      var oi = CR.ovImg, os = Math.min(W / oi.naturalWidth, H / oi.naturalHeight);
+      ctx.globalAlpha = 0.4; ctx.drawImage(oi, (W - oi.naturalWidth * os) / 2, (H - oi.naturalHeight * os) / 2, oi.naturalWidth * os, oi.naturalHeight * os); ctx.globalAlpha = 1;
+    }
+    [[0, "rgba(0,0,0,0.35)"], [1, "rgba(255,255,255,0.85)"]].forEach(function (pass) {
+      ctx.strokeStyle = pass[1]; ctx.lineWidth = 1; ctx.beginPath();
+      for (var i = 1; i < 3; i++) { ctx.moveTo(W * i / 3 + pass[0], 0); ctx.lineTo(W * i / 3 + pass[0], H); ctx.moveTo(0, H * i / 3 + pass[0]); ctx.lineTo(W, H * i / 3 + pass[0]); }
+      ctx.stroke();
+    });
+  }
+  ctx.restore();
+}
+function drawCrop() { var cv = document.getElementById("cropC"); if (cv && CR) paintCrop(cv.getContext("2d"), 2, true); }
+function saveCrop() {
+  var o = CR.opt, sizes = [1200, 960, 800, 640], url = null;
+  for (var i = 0; i < sizes.length && !url; i++) {
+    var oh = sizes[i], ow = Math.round(oh * 3 / 4), c = document.createElement("canvas"); c.width = ow; c.height = oh;
+    paintCrop(c.getContext("2d"), ow / CR.W, false);
+    var q = 0.82, u;
+    do { u = c.toDataURL("image/jpeg", q); q -= 0.08; } while (u.length > LIMITS.photoChars && q > 0.35);
+    if (u.length <= LIMITS.photoChars) url = u;
+  }
+  closeCrop();
+  if (!url) { setStatus("A foto ficou grande demais. Aproxime ou tente outra."); return; }
+  persistPhoto(o.set, o.pose, o.date, url);
+}
+
+/* @module exportdata @layer 7  Salvar cópia: exporta tudo como texto JSON */
+function countKinds(docs, withPhotos) {
+  var out = {}, n = { s: 0, m: 0, f: 0, fx: 0, p: 0 };
+  Object.keys(docs).forEach(function (id) {
+    var d = docs[id];
+    if (d.kind === "foto") { if (!withPhotos) { n.fx++; return; } n.f++; }
+    else if (d.kind === "medidas") n.m++;
+    else if (d.kind === "plan") n.p++;
+    else if (!d.kind) n.s++;
+    out[id] = d;
+  });
+  return { docs: out, n: n };
+}
+function buildExport(withPhotos) {
+  var r = countKinds(S.docs, withPhotos);
+  return { text: JSON.stringify({ app: APP.key, schema: DOC_VERSION, exportedAt: nowIso(), docs: r.docs }), n: r.n };
+}
+function exportSummary(n) {
+  var p = [plural(n.s, "sessão de treino", "sessões de treino"), plural(n.m, "anotação de medidas", "anotações de medidas")];
+  if (n.f) p.push(plural(n.f, "foto", "fotos"));
+  if (n.p) p.push("o treino organizado");
+  return p.join(", ") + (n.fx ? ". " + plural(n.fx, "foto não incluída", "fotos não incluídas") + "." : ".");
+}
+function copyText(ta, msgEl) {
+  var text = ta.value;
+  ta.focus(); ta.select(); try { ta.setSelectionRange(0, text.length); } catch (e) {}
+  function done(ok) { msgEl.textContent = ok ? "Copiado. Cole em um lugar seguro, como o bloco de notas." : "Não consegui copiar sozinho. O texto está selecionado: use Copiar do seu aparelho."; }
+  function legacy() { var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} done(ok); }
+  var p = null;
+  try { if (navigator.clipboard && navigator.clipboard.writeText) p = navigator.clipboard.writeText(text); } catch (e) { p = null; }
+  if (p && p.then) p.then(function () { done(true); }, legacy); else legacy();
+}
+function openExport() {
+  if (!S.store) { setStatus("Ainda conectando. Tente de novo em instantes."); return; }
+  openSheet({ id: "exportSheet", title: "Salvar cópia", focus: "expCopy", body: [
+    h("p", { class: "hint", id: "expSum" }),
+    h("label", { class: "check-row" }, h("input", { type: "checkbox", id: "expPh" }), " Incluir as fotos (deixa o texto bem maior)"),
+    h("textarea", { class: "sheet__text", id: "expTx", readonly: true, spellcheck: "false", "aria-label": "Dados exportados" }),
+    sheetActions([btn("Fechar", { id: "dlgX" }), btn("Copiar tudo", { kind: "primary", id: "expCopy" })]),
+    h("p", { class: "hint", id: "expMsg", role: "status" }, "Guarde o texto copiado em um lugar seguro, como o bloco de notas.")
+  ] });
+  function fill() { var r = buildExport($("expPh").checked); $("expTx").value = r.text; $("expSum").textContent = exportSummary(r.n); }
+  $("expPh").addEventListener("change", fill);
+  $("expCopy").addEventListener("click", function () { copyText($("expTx"), $("expMsg")); });
+  $("dlgX").addEventListener("click", closeSheet);
+  fill();
+}
+
+/* @module importdata @layer 7  Restaurar cópia: lê o texto, confere e grava sem apagar o que já existe */
+function parseImport(text) {
+  var t = String(text || "").trim();
+  if (!t) return { err: "Cole o texto exportado ou escolha o arquivo." };
+  var a = t.search(/[\[{]/), z = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
+  if (a < 0) return { err: "Não achei dados nesse texto." };
+  if (z < a) return { err: "Não consegui ler o texto. Ele precisa ser o JSON completo, sem cortes." };
+  var j;
+  try { j = JSON.parse(t.slice(a, z + 1)); } catch (e) { return { err: "Não consegui ler o texto. Ele precisa ser o JSON completo, sem cortes." }; }
+  var map = {};
+  function fromList(list) { list.forEach(function (it) { if (it && typeof it === "object" && typeof it.id === "string") map[it.id] = it.data && typeof it.data === "object" ? it.data : it; }); }
+  if (Array.isArray(j)) fromList(j);
+  else if (j && typeof j === "object") {
+    if (j.app && j.app !== APP.key) return { err: "Esses dados são de outro app (" + String(j.app).slice(0, 40) + "). Nada foi importado." };
+    if (Array.isArray(j.docs)) fromList(j.docs);
+    else {
+      var src = j.docs && typeof j.docs === "object" ? j.docs : j;
+      Object.keys(src).forEach(function (id) { if (src[id] && typeof src[id] === "object") map[id] = src[id]; });
+    }
+  } else return { err: "Não achei dados nesse texto." };
+  var cleaned = cleanDocs(map);
+  if (!cleaned.total) return { err: "Não achei nenhuma anotação nesse texto." };
+  return cleaned;
+}
+function importGroup(d) { return d.kind === "foto" ? "f" : d.kind === "medidas" ? "m" : (d.kind === "plan" || d.kind === "profile") ? "p" : "s"; }
+/* O que será gravado e quantos itens de cada tipo. over = substituir o que já existe. */
+function planImport(res, over) {
+  var out = {}, c = { s: [0, 0], m: [0, 0], f: [0, 0], p: [0, 0], keep: 0 };
+  Object.keys(res.items).forEach(function (id) {
+    var d = res.items[id], k = importGroup(d);
+    var exists = hasOwn(S.docs, id);
+    if (exists && !over && d.kind === "plan") {
+      /* já existe um treino aqui: só junta os nomes dos exercícios, para o histórico importado aparecer certo */
+      var merged = clone(S.docs[id]), added = 0;
+      Object.keys(d.reg || {}).forEach(function (rid) { if (!hasOwn(merged.reg, rid)) { merged.reg[rid] = d.reg[rid]; added++; } });
+      if (added) out[id] = merged;
+      c.keep++; return;
+    }
+    if (exists && !over) { c.keep++; return; }
+    c[k][exists ? 1 : 0]++;
+    out[id] = d;
+  });
+  return { list: Object.keys(out).map(function (id) { return [id, out[id]]; }), c: c };
+}
+function previewText(res, pl) {
+  var c = pl.c, p = [];
+  function line(label, a) { if (a[0] || a[1]) p.push(label + ": " + plural(a[0], "nova", "novas") + (a[1] ? ", " + a[1] + " substituindo as que já existem" : "")); }
+  line("Sessões de treino", c.s); line("Medidas", c.m); line("Treino organizado e perfil", c.p); line("Fotos", c.f);
+  var s = p.length ? p.join(". ") + "." : "Nada para importar.";
+  if (c.keep) s += " " + plural(c.keep, "item já existe aqui e será mantido", "itens já existem aqui e serão mantidos") + ".";
+  if (res.bad) s += " " + plural(res.bad, "item não reconhecido foi ignorado", "itens não reconhecidos foram ignorados") + ".";
+  return s;
+}
+function applyImport(list, done) {
+  var prev = {}, ok = 0, fail = 0, i = 0;
+  list.forEach(function (it) { prev[it[0]] = S.docs[it[0]]; });
+  function undo(id) { if (prev[id]) S.docs[id] = prev[id]; else delete S.docs[id]; }
+  if (S.store.mode === "local") {
+    list.forEach(function (it) { S.docs[it[0]] = it[1]; });
+    Promise.resolve(S.store.save()).then(function () { done(list.length, 0); }, function () { list.forEach(function (it) { undo(it[0]); }); done(0, list.length); });
+    return;
+  }
+  (function next() {
+    if (i >= list.length) { done(ok, fail); return; }
+    var id = list[i][0], doc = list[i][1]; i++;
+    S.docs[id] = doc;
+    Promise.resolve(S.store.save(id, clone(doc))).then(function () { ok++; }, function () { fail++; undo(id); }).then(next);
+  })();
+}
+function openImport() {
+  if (!S.store) { setStatus("Ainda conectando. Tente de novo em instantes."); return; }
+  openSheet({ id: "importSheet", title: "Restaurar cópia", focus: "impTx", body: [
+    h("p", { class: "hint" }, "Cole o texto salvo deste app ou escolha o arquivo. Por padrão, nada que já existe aqui é apagado."),
+    h("textarea", { class: "sheet__text", id: "impTx", spellcheck: "false", placeholder: "Cole aqui", "aria-label": "Dados para restaurar" }),
+    h("input", { type: "file", id: "impFile", accept: ".json,.txt,application/json,text/plain", "aria-label": "Escolher arquivo" }),
+    h("div", { id: "impOpts" }),
+    sheetActions([btn("Fechar", { id: "dlgX" }), btn("Conferir", { id: "impCheck" }), btn("Restaurar", { kind: "primary", id: "impGo", disabled: true })]),
+    h("p", { class: "hint", id: "impMsg", role: "status" })
+  ] });
+  var res = null, msg = $("impMsg"), go = $("impGo");
+  function over() { var o = $("impOver"); return !!(o && o.checked); }
+  function refresh() { if (!res) return; var pl = planImport(res, over()); msg.textContent = previewText(res, pl); go.disabled = !pl.list.length; }
+  function check() {
+    res = parseImport($("impTx").value);
+    if (res.err) { mount($("impOpts"), null); msg.textContent = res.err; go.disabled = true; res = null; return; }
+    mount($("impOpts"), h("label", { class: "check-row" }, h("input", { type: "checkbox", id: "impOver" }), " Se já existir aqui, substituir pelo que está sendo restaurado"));
+    $("impOver").addEventListener("change", refresh);
+    refresh();
+  }
+  $("impTx").addEventListener("input", function () { res = null; go.disabled = true; mount($("impOpts"), null); msg.textContent = ""; });
+  $("impFile").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { $("impTx").value = String(r.result || ""); check(); };
+    r.onerror = function () { msg.textContent = "Não consegui ler o arquivo."; };
+    r.readAsText(f);
+  });
+  $("impCheck").addEventListener("click", check);
+  $("dlgX").addEventListener("click", closeSheet);
+  go.addEventListener("click", function () {
+    if (!res) return;
+    var pl = planImport(res, over());
+    if (!pl.list.length) { msg.textContent = "Nada novo para importar."; return; }
+    go.disabled = true; $("impCheck").disabled = true; msg.textContent = "Restaurando…";
+    applyImport(pl.list, function (ok, fail) {
+      $("impCheck").disabled = false; res = null;
+      msg.textContent = "Restaurado: " + plural(ok, "item", "itens") + "." + (fail ? " " + fail + " não puderam ser salvos, tente de novo." : "");
+      rebuildPlan(); if (profile()) applyLook(profile());
+      var active = document.activeElement;
+      if (!(active && active.matches && active.matches("input[data-f]"))) render();
+      setStatus(currentModeLabel());
+    });
+  });
+}
+
+/* @module photodate @layer 7  Mudar a data de uma foto já enviada, com opção de desfazer */
+function dateProblem(v) {
+  if (!isValidDate(v)) return /^\d{4}-\d{2}-\d{2}$/.test(v) ? "Essa data não existe." : "Escolha uma data.";
+  if (v > todayStr()) return "A data não pode ser depois de hoje.";
+  return "";
+}
+function focusPhotoDate(id) { var el = document.querySelector('[data-act="photodate"][data-id="' + id + '"]'); if (el) el.focus(); }
+function savePhotoDate(id, nd) {
+  var f = S.docs[id]; if (!f) return Promise.resolve(false);
+  var prev = f.date, prevAt = f.updatedAt;
+  f.date = nd; f.updatedAt = nowIso();
+  return Promise.resolve(S.store.save(id, clone(f))).then(function () { render(); setStatus(currentModeLabel()); return prev; }, function () {
+    f.date = prev; f.updatedAt = prevAt; render(); setStatus("Não foi possível alterar a data. Tente de novo."); return false;
+  });
+}
+function openPhotoDate(id) {
+  var f = S.docs[id]; if (!f || f.kind !== "foto" || !S.store) return;
+  openSheet({ id: "photodate", title: "Data da foto", focus: "pdIn", body: [
+    h("p", { class: "hint" }, photoCaption(f.set, f.pose) + ". Atual: " + longDate(f.date)),
+    h("label", { class: "field", "for": "pdIn" }, h("span", { class: "field__label" }, "Nova data"),
+      h("input", { type: "date", id: "pdIn", value: f.date, max: todayStr(), required: true })),
+    h("p", { class: "form__err", id: "pdErr", role: "alert" }),
+    sheetActions([btn("Cancelar", { id: "dlgX" }), btn("Salvar", { kind: "primary", id: "pdOk" })])
+  ] });
+  var inp = $("pdIn"), err = $("pdErr"), ok = $("pdOk");
+  function check() { var m = dateProblem(inp.value); err.textContent = m; ok.disabled = !!m; return !m; }
+  inp.addEventListener("input", check); inp.addEventListener("change", check);
+  $("dlgX").addEventListener("click", closeSheet);
+  ok.addEventListener("click", function () {
+    if (!check()) return;
+    var nd = inp.value;
+    if (nd === f.date) { closeSheet(); return; }
+    ok.disabled = true;
+    savePhotoDate(id, nd).then(function (prev) {
+      if (prev === false) { check(); return; }
+      closeSheet(); focusPhotoDate(id);
+      toast("Data alterada para " + longDate(nd) + ".", { action: "Desfazer", onAction: function () {
+        savePhotoDate(id, prev).then(function () { setStatus("Data restaurada para " + longDate(prev)); focusPhotoDate(id); });
+      } });
+    });
+  });
+  check();
+}
+
+/* @module photoio @layer 7  Fotos: escolher arquivo, gravar, remover e migrar o formato antigo */
+function handlePhotoInput(input) {
+  var parts = input.getAttribute("data-photo").split(":"), set = parts[0], pose = parts[1], f = input.files && input.files[0];
+  if (!f) return;
+  if (S.mode === "loading") { setStatus("Ainda conectando. Tente de novo em instantes."); input.value = ""; return; }
+  openCrop({ set: set, pose: pose, file: f, date: S.date });
+  input.value = "";
+}
+function persistPhoto(set, pose, date, url) {
+  var id = docIds.photo(set, pose), prev = S.docs[id];
+  setStatus("Salvando foto…");
+  S.docs[id] = { kind: "foto", ver: DOC_VERSION, set: set, pose: pose, date: date, img: url, updatedAt: nowIso() };
+  return Promise.resolve(S.store.save(id, clone(S.docs[id]))).then(function () {
+    S.unlock = null; setStatus(currentModeLabel()); render();
+  }, function () {
+    if (prev) S.docs[id] = prev; else delete S.docs[id];
+    setStatus("Não foi possível salvar a foto. Pode ser que o espaço tenha acabado."); render();
+  });
+}
+function removePhoto(id) {
+  var prev = S.docs[id]; if (!prev) return;
+  deleteDoc(id).then(function () { setStatus("Foto removida"); render(); }, function () { setStatus("Não foi possível remover. Tente de novo."); render(); });
+}
+/* Grava as fotos convertidas e só então apaga as antigas do banco (nunca apaga se a gravação falhar). */
+function migratePhotos(plan) {
+  var ids = Object.keys(plan.add);
+  if (!ids.length && !plan.drop.length) return;
+  Promise.all(ids.map(function (id) { return Promise.resolve(S.store.save(id, clone(S.docs[id]))); })).then(function () {
+    plan.drop.forEach(function (id) { Promise.resolve(S.store.del(id)).catch(function () {}); });
+  }, function () { ids.forEach(function (id) { delete S.docs[id]; }); }).then(render);
+}
+
+/* @module rest @layer 7  Cronômetro de descanso: folha acima da barra de navegação */
+var REST = { end: 0, total: 0, iv: 0, hide: 0 };
+
+function restParts() { return { box: $("rest"), time: $("restTime"), name: $("restName"), bar: $("restBar"), live: $("restLive") }; }
+function stopRestTimers() { clearInterval(REST.iv); REST.iv = 0; clearTimeout(REST.hide); }
+function showRest(show) {
+  var p = restParts();
+  p.box.hidden = !show;
+  document.body.classList.toggle("has-rest", show);
+}
+function tickRest() {
+  var p = restParts(), left = Math.ceil((REST.end - Date.now()) / 1000);
+  if (left <= 0) {
+    clearInterval(REST.iv); REST.iv = 0;
+    p.time.textContent = "0:00"; p.name.textContent = "Pronto para a próxima série"; p.bar.style.width = "0%"; p.live.textContent = "Descanso terminou";
+    try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) {}
+    REST.hide = setTimeout(function () { showRest(false); }, TIMING.restHideMs);
+    return;
+  }
+  p.time.textContent = Math.floor(left / 60) + ":" + pad2(left % 60);
+  p.bar.style.width = Math.min(100, (left / Math.max(REST.total, left)) * 100) + "%";
+}
+function startRest(ex) {
+  stopRestTimers();
+  REST.total = restSecs(ex); REST.end = Date.now() + REST.total * 1000;
+  var p = restParts(); p.name.textContent = ex.name; p.live.textContent = "";
+  showRest(true); tickRest(); REST.iv = setInterval(tickRest, 250);
+}
+function adjustRest(deltaMs) {
+  clearTimeout(REST.hide);
+  if (!REST.iv) { REST.end = Date.now(); REST.total = 0; }
+  REST.end = Math.max(Date.now() + 1000, REST.end + deltaMs);
+  REST.total = Math.max(REST.total, Math.ceil((REST.end - Date.now()) / 1000));
+  var p = restParts(); p.name.textContent = p.name.textContent === "Pronto para a próxima série" ? "Descanso" : p.name.textContent;
+  if (!REST.iv) REST.iv = setInterval(tickRest, 250);
+  tickRest();
+}
+function skipRest() { stopRestTimers(); showRest(false); }
+function bindRest() {
+  $("restAdd").addEventListener("click", function () { adjustRest(TIMING.restAddMs); });
+  $("restSub").addEventListener("click", function () { adjustRest(-TIMING.restAddMs); });
+  $("restSkip").addEventListener("click", skipRest);
+}
+
+/* @module viewer @layer 7  Foto em tela cheia: zoom, arrastar e fechar deslizando */
+var PV = null, PV_HINT = false;
+function pvClamp() {
+  var st = PV.st, r = PV.stage.getBoundingClientRect();
+  st.s = Math.max(1, Math.min(4, st.s));
+  var mx = Math.max(0, (PV.bw * st.s - r.width) / 2), my = Math.max(0, (PV.bh * st.s - r.height) / 2);
+  st.tx = Math.max(-mx, Math.min(mx, st.tx));
+  if (!PV.drag) st.ty = Math.max(-my, Math.min(my, st.ty));
+}
+function pvApply(anim) {
+  var st = PV.st, i = PV.img, tr = "translate(" + st.tx + "px," + st.ty + "px) scale(" + st.s + ")";
+  i.style.transition = anim ? "transform 0.18s" : "none";
+  i.style.webkitTransform = tr; i.style.transform = tr;
+}
+function pvMeasure() { PV.bw = PV.img.offsetWidth; PV.bh = PV.img.offsetHeight; }
+function pvZoomAt(ns, px, py, anim) {
+  var st = PV.st; ns = Math.max(1, Math.min(4, ns));
+  var k = ns / st.s; st.tx = px - (px - st.tx) * k; st.ty = py - (py - st.ty) * k; st.s = ns;
+  pvClamp(); pvApply(anim);
+}
+function pvReset(anim) { PV.st.s = 1; PV.st.tx = 0; PV.st.ty = 0; PV.drag = false; pvApply(anim); PV.back.style.background = ""; }
+function pvPt(t) { var r = PV.stage.getBoundingClientRect(); return { x: t.clientX - r.left - r.width / 2, y: t.clientY - r.top - r.height / 2 }; }
+function pvDist(a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
+function pvTap(p) {
+  var now = Date.now(), lt = PV.lastTap;
+  if (lt && now - lt.t < 320 && pvDist(lt, p) < 40) {
+    clearTimeout(PV.tm); PV.lastTap = null;
+    if (PV.st.s > 1.05) pvReset(true); else pvZoomAt(2.5, p.x, p.y, true);
+  } else {
+    PV.lastTap = { t: now, x: p.x, y: p.y };
+    clearTimeout(PV.tm); PV.tm = setTimeout(function () { PV.lastTap = null; if (PV) PV.back.classList.toggle("pv-nochrome"); }, 300);
+  }
+}
+function pvStart(e) {
+  var ts = e.touches;
+  if (ts.length >= 2) {
+    var a = pvPt(ts[0]), b = pvPt(ts[1]);
+    PV.g = { mode: "pinch", d0: pvDist(a, b) || 1, s0: PV.st.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+  } else if (ts.length === 1) {
+    var p = pvPt(ts[0]);
+    PV.g = { mode: "pan", x0: p.x, y0: p.y, tx0: PV.st.tx, ty0: PV.st.ty, t0: Date.now(), moved: false };
+  }
+}
+function pvMove(e) {
+  var g = PV.g, ts = e.touches; if (!g) return;
+  if (g.mode === "pinch" && ts.length >= 2) {
+    var a = pvPt(ts[0]), b = pvPt(ts[1]), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    pvZoomAt(g.s0 * (pvDist(a, b) / g.d0), mx, my, false);
+    PV.st.tx += mx - g.mx; PV.st.ty += my - g.my; g.mx = mx; g.my = my; pvClamp(); pvApply(false);
+  } else if (g.mode === "pan" && ts.length === 1) {
+    var p = pvPt(ts[0]), dx = p.x - g.x0, dy = p.y - g.y0;
+    if (Math.abs(dx) + Math.abs(dy) > 10) g.moved = true;
+    if (PV.st.s > 1.02) { PV.st.tx = g.tx0 + dx; PV.st.ty = g.ty0 + dy; pvClamp(); pvApply(false); }
+    else if (g.moved && Math.abs(dy) > Math.abs(dx)) {
+      PV.drag = true; PV.st.tx = 0; PV.st.ty = dy; pvApply(false);
+      PV.back.style.background = "rgba(0,0,0," + (0.96 - Math.min(0.6, Math.abs(dy) / 400)) + ")";
+    }
+  }
+}
+function pvEnd(e) {
+  var g = PV.g, ts = e.touches;
+  if (ts.length >= 1 && g && g.mode === "pinch") { pvStart(e); return; }
+  if (ts.length > 0) return;
+  PV.g = null; if (!g) return;
+  if (PV.st.s < 1.02) { PV.st.s = 1; PV.st.tx = 0; }
+  if (g.mode === "pan" && !g.moved && Date.now() - g.t0 < 300) { pvTap({ x: g.x0, y: g.y0 }); return; }
+  if (PV.drag) {
+    if (PV.st.ty > 110) { closeViewer(); return; }
+    pvReset(true); return;
+  }
+  pvClamp(); pvApply(true);
+}
+function pvKey(e) {
+  if (!PV) return;
+  if (e.key === "Escape") { e.preventDefault(); closeViewer(); return; }
+  if (e.key === "Tab") {
+    var f = [$("pvX"), $("pvMinus"), $("pvPlus")], i = f.indexOf(document.activeElement);
+    e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+  }
+}
+function pvResize() { if (!PV) return; pvMeasure(); pvReset(false); }
+function pvPop() { if (PV) { PV.hist = false; closeViewer(); } }
+function closeViewer() {
+  if (!PV) return;
+  var v = PV; PV = null;
+  clearTimeout(v.tm); clearTimeout(v.hm);
+  document.removeEventListener("keydown", pvKey); window.removeEventListener("resize", pvResize); window.removeEventListener("orientationchange", pvResize); window.removeEventListener("popstate", pvPop);
+  document.removeEventListener("mousemove", v.mm); document.removeEventListener("mouseup", v.mu);
+  v.back.remove(); document.body.style.overflow = v.ov;
+  var el = document.querySelector('[data-act="viewfoto"][data-id="' + v.id + '"]'); if (el) { try { el.focus(); } catch (e) {} }
+  if (v.hist) { try { history.back(); } catch (e) {} }
+}
+function openViewer(id) {
+  var f = S.docs[id]; if (!f || !f.img || PV) return;
+  var pose = poseLabel(f.pose), set = f.set === "inicio" ? "Início" : "Atual";
+  var back = document.createElement("div"); back.className = "pv-back"; back.setAttribute("role", "dialog"); back.setAttribute("aria-modal", "true"); back.setAttribute("aria-label", "Foto " + pose + ", " + set);
+  var capText = pose + " · " + set + " · " + longDate(f.date);
+  mount(back, [
+    h("div", { class: "pv-stage", id: "pvStage" }, h("img", { class: "pv-img", id: "pvImg", alt: "Foto de " + pose.toLowerCase() + " (" + set.toLowerCase() + ") de " + longDate(f.date), draggable: "false" })),
+    h("button", { type: "button", class: "pv-x", id: "pvX", "aria-label": "Fechar foto" }, icon("close", 24)),
+    h("div", { class: "pv-zoom" }, h("button", { type: "button", id: "pvPlus", "aria-label": "Aumentar zoom" }, "+"), h("button", { type: "button", id: "pvMinus", "aria-label": "Diminuir zoom" }, "−")),
+    h("div", { class: "pv-cap", id: "pvCap" }, capText),
+    PV_HINT ? null : h("div", { class: "pv-hint", id: "pvHint", "aria-hidden": "true" }, h("span", null, "Toque duas vezes para ampliar"))
+  ]);
+  document.body.appendChild(back);
+  var stage = $("pvStage"), img = $("pvImg");
+  PV = { back: back, stage: stage, img: img, id: id, st: { s: 1, tx: 0, ty: 0 }, g: null, lastTap: null, tm: 0, hm: 0, drag: false, hist: false, bw: 0, bh: 0, ov: document.body.style.overflow };
+  document.body.style.overflow = "hidden";
+  img.onload = pvMeasure; img.src = f.img; if (img.complete) pvMeasure();
+  stage.addEventListener("touchstart", function (e) { e.preventDefault(); pvStart(e); }, { passive: false });
+  stage.addEventListener("touchmove", function (e) { e.preventDefault(); pvMove(e); }, { passive: false });
+  stage.addEventListener("touchend", function (e) { e.preventDefault(); pvEnd(e); }, { passive: false });
+  stage.addEventListener("touchcancel", function () { PV.g = null; pvReset(true); });
+  back.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  stage.addEventListener("dblclick", function (e) { var p = pvPt(e); if (PV.st.s > 1.05) pvReset(true); else pvZoomAt(2.5, p.x, p.y, true); });
+  stage.addEventListener("wheel", function (e) { e.preventDefault(); var p = pvPt(e); pvZoomAt(PV.st.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), p.x, p.y, false); }, { passive: false });
+  stage.addEventListener("mousedown", function (e) {
+    if (PV.st.s <= 1.02) return;
+    var p = pvPt(e), g = { x0: p.x, y0: p.y, tx0: PV.st.tx, ty0: PV.st.ty };
+    PV.mm = function (ev) { var q = pvPt(ev); PV.st.tx = g.tx0 + q.x - g.x0; PV.st.ty = g.ty0 + q.y - g.y0; pvClamp(); pvApply(false); };
+    PV.mu = function () { document.removeEventListener("mousemove", PV.mm); document.removeEventListener("mouseup", PV.mu); };
+    document.addEventListener("mousemove", PV.mm); document.addEventListener("mouseup", PV.mu);
+  });
+  $("pvX").addEventListener("click", closeViewer);
+  $("pvPlus").addEventListener("click", function () { pvZoomAt(PV.st.s * 1.5, 0, 0, true); });
+  $("pvMinus").addEventListener("click", function () { pvZoomAt(PV.st.s / 1.5, 0, 0, true); });
+  document.addEventListener("keydown", pvKey); window.addEventListener("resize", pvResize); window.addEventListener("orientationchange", pvResize); window.addEventListener("popstate", pvPop);
+  try { history.pushState({ pv: 1 }, ""); PV.hist = true; } catch (e) {}
+  if (!PV_HINT) { PV_HINT = true; PV.hm = setTimeout(function () { var hint = $("pvHint"); if (hint) hint.style.opacity = "0"; }, 3000); }
+  $("pvX").focus();
+}
+
+
+/* @module dispatch @layer 8  Despacho de eventos: cada botão tem um nome de ação; cada ação é uma função registrada */
+var ACTIONS = {};
+function action(name, fn) { ACTIONS[name] = fn; }
+
+/* Nome da ação de um botão: data-act, ou data-view / data-day / data-bday (abas e tira de dias). */
+function actionOf(el) {
+  var a = el.getAttribute("data-act");
+  if (a) return a;
+  if (el.hasAttribute("data-view")) return "view";
+  if (el.hasAttribute("data-day")) return "day";
+  if (el.hasAttribute("data-bday")) return "bday";
+  return null;
+}
+function onClick(e) {
+  var b = e.target.closest ? e.target.closest("button") : null;
+  if (S.menu && !(e.target.closest && e.target.closest(".top__menu"))) { closeMenu(false); return; }   /* o toque só fecha o menu */
+  if (!b) return;
+  var name = actionOf(b), fn = name && hasOwn(ACTIONS, name) ? ACTIONS[name] : null;
+  if (fn) fn(b, e);
+}
+/* Confirmação em dois toques: o primeiro marca a chave e redesenha; o segundo devolve true. */
+function confirmed(key) { if (S.confirm === key) { S.confirm = null; return true; } S.confirm = key; render(); return false; }
+function closeMenu(focusButton) {
+  S.menu = false; render();
+  if (focusButton) { var b = appEl.querySelector('[data-act="more"]'); if (b) b.focus(); }
+}
+var INPUTS = [], CHANGES = [], KEYS = [];
+function onInput(match, fn) { INPUTS.push([match, fn]); }
+function onChange(match, fn) { CHANGES.push([match, fn]); }
+function onEnter(match, fn) { KEYS.push([match, fn]); }
+function route(list, e) {
+  for (var i = 0; i < list.length; i++) if (list[i][0](e.target)) { list[i][1](e.target, e); return; }
+}
+function bindEvents() {
+  document.addEventListener("click", onClick);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.menu) closeMenu(true); });
+  appEl.addEventListener("input", function (e) { route(INPUTS, e); });
+  appEl.addEventListener("change", function (e) { route(CHANGES, e); });
+  appEl.addEventListener("keydown", function (e) { if (e.key === "Enter") route(KEYS, e); });
+}
+
+/* @module navactions @layer 8  Ações de navegação: abas, datas, menu, aparência e calendário */
+function showView(view) { S.view = view; S.confirm = null; S.menu = false; render(); window.scrollTo(0, 0); }
+function setDate(date) {
+  S.date = isValidDate(date) ? date : todayStr(); S.day = dayForDate(S.date); render();
+}
+
+action("view", function (b) { showView(b.getAttribute("data-view")); });
+/* Escolher um dia da tira leva a data para o dia da semana mais próximo, para data, título e sessão nunca divergirem. */
+action("day", function (b) {
+  var d = b.getAttribute("data-day"), diff = DAYS.indexOf(d) - DAYS.indexOf(dayForDate(S.date));
+  if (diff > 3) diff -= 7; else if (diff < -3) diff += 7;
+  S.date = addDays(S.date, diff); S.day = d; render();
+});
+action("corpotab", function (b) { S.corpo = b.getAttribute("data-v") === "fotos" ? "fotos" : "med"; S.confirm = null; render(); });
+action("more", function () {
+  S.menu = !S.menu; render();
+  var target = S.menu ? appEl.querySelector(".menu__item") : appEl.querySelector('[data-act="more"]');
+  if (target) target.focus();
+});
+action("exp", function () { S.menu = false; render(); openExport(); });
+action("retrysave", function () { retryFailed(); });
+action("imp", function () { S.menu = false; render(); openImport(); });
+action("bk", function () { S.menu = false; render(); openBackup(); });
+action("dateprev", function () { setDate(addDays(S.date, -1)); });
+action("datenext", function () { setDate(addDays(S.date, 1)); });
+action("datetoday", function () { setDate(todayStr()); });
+onChange(function (t) { return t.id === "date"; }, function (t) { setDate(t.value); });
+
+/* ---- aparência (tela inicial e menu) ---- */
+action("prof", function () { S.menu = false; S.editProfile = true; S.ob = null; render(); });
+action("obtheme", function (b) { S.ob.theme = b.getAttribute("data-v"); applyTheme(S.ob.theme); render(); });
+action("obcolor", function (b) { S.ob.color = b.getAttribute("data-v"); applyColor(S.ob.color); render(); });
+action("obcancel", function () { S.editProfile = false; S.ob = null; applyLook(profile()); render(); });
+action("obgo", function () {
+  if (!S.ob) return;
+  S.docs.profile = cleanDoc("profile", { kind: "profile", color: S.ob.color, theme: S.ob.theme });
+  applyLook(S.docs.profile); touchDoc("profile"); S.editProfile = false; S.ob = null; render();
+});
+
+/* ---- histórico ---- */
+action("calprev", function () { moveMonth(-1); });
+action("calnext", function () { moveMonth(1); });
+function moveMonth(dm) {
+  var nm = new Date(S.hm.y, S.hm.m + dm, 1);
+  S.hm = { y: nm.getFullYear(), m: nm.getMonth() }; S.hsel = null; render();
+}
+action("calday", function (b) { var d = b.getAttribute("data-date"); S.hsel = S.hsel === d ? null : d; render(); });
+/* Excluir o treino de um dia (marcado por engano): confirma, apaga e deixa desfazer. */
+action("delsession", function (b) {
+  var id = b.getAttribute("data-id"), prev = S.docs[id];
+  if (!prev || !confirmed("ses:" + id)) return;
+  deleteDoc(id).then(function () {
+    render();
+    toast("Treino de " + shortDate(prev.date) + " excluído.", { action: "Desfazer", onAction: function () { S.docs[id] = prev; saveDoc(id); render(); } });
+  }, function () { setStatus("Não foi possível excluir. Tente de novo."); render(); });
+});
+action("goday", function (b) {
+  var date = b.getAttribute("data-date"), sessions = sessionsOn(date);
+  S.date = date; S.day = sessions.length ? sessions[0].day : dayForDate(date);
+  showView("treino");
+});
+
+/* @module planactions @layer 8  Ações da aba Organizar: adicionar, editar, mover, copiar e limpar exercícios */
+function savePlan() { planDoc(true); touchDoc("plan"); rebuildPlan(); }
+function resetForm(keepKind) { var k = S.form ? S.form.kind : "musc"; S.edit = null; S.form = formFromExercise(null); if (keepKind) S.form.kind = k; }
+function scrollToForm() { var fm = $("bform"); if (fm && fm.scrollIntoView) fm.scrollIntoView({ block: "center" }); }
+
+function submitForm() {
+  var f = readForm(), r = exerciseFromForm(f, S.edit || newId()), err = $("bf-err");
+  Array.prototype.forEach.call(appEl.querySelectorAll("#bform [aria-invalid]"), function (el) { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); });
+  if (r.error) {
+    if (err) err.textContent = r.error;
+    var el = $(r.field); if (el) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", "bf-err"); el.focus(); }
+    return;
+  }
+  saveExercise(planDoc(true), planDayKey(), r.ex, S.edit);
+  resetForm(true); savePlan(); render(); setStatus(currentModeLabel());
+}
+
+action("buildday", function () { S.bd = S.day; S.view = "organizar"; resetForm(false); render(); window.scrollTo(0, 0); });
+action("bday", function (b) { S.bd = b.getAttribute("data-bday"); resetForm(false); S.confirm = null; render(); });
+action("bkind", function (b) { S.form = readForm(); setKindInDom(b.getAttribute("data-v")); });
+action("badd", submitForm);
+action("bcancel", function () { resetForm(false); render(); });
+action("bup", function (b) { moveInDay(b.getAttribute("data-id"), -1); });
+action("bdown", function (b) { moveInDay(b.getAttribute("data-id"), 1); });
+function moveInDay(id, dir) {
+  var pd = planDoc(false);
+  if (pd && moveExercise(pd, planDayKey(), id, dir)) { savePlan(); render(); }
+}
+action("bedit", function (b) {
+  var pd = planDoc(false), found = pd && findExercise(pd, planDayKey(), b.getAttribute("data-id"));
+  if (!found) return;
+  S.edit = found.id; S.form = formFromExercise(found); render(); scrollToForm();
+});
+action("bdel", function (b) {
+  var id = b.getAttribute("data-id");
+  if (!confirmed("ex:" + id)) return;
+  var pd = planDoc(false);
+  if (pd) { removeExercise(pd, planDayKey(), id); if (S.edit === id) resetForm(false); savePlan(); }
+  render();
+});
+action("bclear", function () {
+  if (!confirmed("day:" + planDayKey())) return;
+  var pd = planDoc(false);
+  if (pd) { clearDay(pd, planDayKey()); resetForm(false); savePlan(); }
+  render();
+});
+action("bcopy", function () {
+  var pd = planDoc(false), from = planDayKey(), to = ($("bcopyto") || {}).value;
+  if (!pd || !to || to === from || DAYS.indexOf(to) < 0) return;
+  copyDay(pd, from, to); savePlan(); S.bd = to; S.confirm = null; render(); window.scrollTo(0, 0);
+});
+action("usels", function (b) {
+  var pd = planDoc(false), it = pd && pd.list[+b.getAttribute("data-i")];
+  if (!it) return;
+  S.edit = null; S.form = formFromListItem(it); render(); scrollToForm();
+});
+action("lsdel", function (b) {
+  var pd = planDoc(false);
+  if (pd) { removeListItem(pd, +b.getAttribute("data-i")); savePlan(); render(); }
+});
+
+onInput(function (t) { return t.id === "bt"; }, function (t) {
+  var pd = planDoc(true), d = planDayKey();
+  setDayTitle(pd, d, t.value); savePlan();
+  var label = appEl.querySelector('[data-bday="' + d + '"] span');
+  if (label) label.textContent = PLAN.days[d].tab;
+});
+onEnter(function (t) { return /^bf-(name|sets|reps|time|note)$/.test(t.id || ""); }, function (t, e) { e.preventDefault(); submitForm(); });
+/* Escolher um exercício já usado preenche séries e repetições da última vez, se o formulário estiver intocado. */
+onChange(function (t) { return t.id === "bf-name"; }, function (t) {
+  var pd = planDoc(false), name = t.value.trim().toLowerCase();
+  var hit = pd && (pd.list || []).filter(function (it) { return it.name.toLowerCase() === name; })[0], cur = readForm();
+  if (hit && !S.edit && cur.sets === FORM_DEFAULTS.sets && cur.reps === FORM_DEFAULTS.reps && cur.min === FORM_DEFAULTS.min) fillFormFromListItem(hit);
+});
+
+/* @module sessionactions @layer 8  Ações da aba Treino: digitar carga e repetições, marcar séries */
+action("add", function (b) { var ex = exOf(b.getAttribute("data-ex")); if (!ex) return; sessionSets(ex, true).push({ kg: null, reps: null, done: false }); touchSession(); render(); });
+action("rm", function (b) {
+  var ex = exOf(b.getAttribute("data-ex")); if (!ex) return;
+  var rows = sessionSets(ex, true);
+  if (rows.length <= 1) return;
+  if (hasData(rows[rows.length - 1]) && !confirmed("rm:" + ex.id)) return;   /* série com dados pede confirmação */
+  S.confirm = null; rows.pop(); touchSession(); render();
+});
+action("chk", function (b) {
+  var ex = exOf(b.getAttribute("data-ex")); if (!ex) return;
+  var i = +b.getAttribute("data-i"), rows = sessionSets(ex, true), s = rows[i];
+  if (!s) return;
+  s.done = !s.done;
+  if (s.done) {
+    var ph = placeholders(ex, i, lastFor(S.docs, ex, S.date, sessionId(), PLAN.canon));
+    if (ex.tracking === "load" && s.kg == null && ph.kg != null) { s.kg = ph.kg; var k = $("kg-" + ex.id + "-" + i); if (k) k.value = fmt(s.kg); }
+    if (s.reps == null && ph.reps != null) { s.reps = ph.reps; var r = $("rp-" + ex.id + "-" + i); if (r) r.value = fmt(s.reps); }
+    if (ex.tracking !== "min") startRest(ex);
+  }
+  b.closest(".set").classList.toggle("is-done", s.done); b.setAttribute("aria-pressed", String(s.done));
+  touchSession(); updateProgress();
+});
+action("skip", function (b) {
+  var ex = exOf(b.getAttribute("data-ex")); if (!ex) return;
+  if (sessionSets(ex, false).some(hasData) && !confirmed("skip:" + ex.id)) return;   /* só pede confirmação se houver séries preenchidas */
+  S.confirm = null; setSkipped(S.docs, S.date, S.day, ex.id, true); touchSession(); render();
+});
+action("unskip", function (b) {
+  var ex = exOf(b.getAttribute("data-ex")); if (!ex) return;
+  setSkipped(S.docs, S.date, S.day, ex.id, false); touchSession(); render();
+});
+function touchSession() { touchDoc(sessionId()); }
+
+onInput(function (t) { return t.matches && t.matches("input[data-f]"); }, function (t) {
+  var ex = exOf(t.getAttribute("data-ex")), rows = ex && sessionSets(ex, true), s = rows && rows[+t.getAttribute("data-i")];
+  if (!s) return;
+  s[t.getAttribute("data-f") === "kg" ? "kg" : "reps"] = cleanNum(t.value, LIMITS.load);
+  touchSession();
+});
+
+/* @module bodyactions @layer 8  Ações da aba Corpo: medidas e fotos */
+onInput(function (t) { return t.matches && t.matches("input[data-m]"); }, function (t) {
+  var k = t.getAttribute("data-m");
+  if (!METRICS.some(function (m) { return m.k === k; })) return;
+  var id = docIds.measure(S.date), d = S.docs[id];
+  if (!d) d = S.docs[id] = { kind: "medidas", ver: DOC_VERSION, date: S.date };
+  d.v = d.v || {};
+  var n = cleanNum(t.value, LIMITS.load);
+  if (n == null) delete d.v[k]; else d.v[k] = n;
+  touchDoc(id);
+});
+onChange(function (t) { return t.getAttribute && t.getAttribute("data-m"); }, function () { refreshMeasureSummary(); });
+onChange(function (t) { return t.getAttribute && t.getAttribute("data-photo"); }, function (t) { handlePhotoInput(t); });
+
+action("photodate", function (b) { openPhotoDate(b.getAttribute("data-id")); });
+action("viewfoto", function (b) { openViewer(b.getAttribute("data-id")); });
+action("adjfoto", function (b) {
+  var d = S.docs[b.getAttribute("data-id")];
+  if (d && d.img) openCrop({ set: d.set, pose: d.pose, url: d.img, date: d.date });
+});
+action("unlock", function (b) { var id = b.getAttribute("data-id"); S.unlock = S.unlock === id ? null : id; render(); });
+action("delfoto", function (b) {
+  var id = b.getAttribute("data-id");
+  if (S.confirm === id) { S.confirm = null; removePhoto(id); } else { S.confirm = id; render(); }
+});
+
+/* @module main @layer 9  Inicialização: desenha a tela de espera, abre o armazenamento e então a tela real */
+function onStoreReady(opened) {
+  S.store = opened.backend; S.mode = opened.backend.mode;
+  Object.keys(opened.docs).forEach(function (id) { if (!hasOwn(S.docs, id)) S.docs[id] = opened.docs[id]; });
+  rebuildPlan();
+  if (profile()) applyLook(profile());
+  if (S.mode === "db") migratePhotos(opened.migration);
+  var active = document.activeElement;
+  if (active && active.matches && active.matches("input[data-f]")) setStatus(currentModeLabel()); else { S.status = ""; render(); }
+  Object.keys(SAVE.pending).forEach(function (id) { scheduleSave(id); });
+  SAVE.pending = {};
+}
+function typingNow() { var a = document.activeElement; return !!(a && a.matches && a.matches("input, textarea, select")); }
+window.addEventListener("storage", function (e) {
+  if (e.key !== APP.ls || S.mode !== "local" || !adoptStored()) return;
+  rebuildPlan(); if (!typingNow()) render();
+});
+restoreLook();
+bindEvents();
+bindRest();
+render();
+openStore().then(onStoreReady);
+
+})();
+</script>
