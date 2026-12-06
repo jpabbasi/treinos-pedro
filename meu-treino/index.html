@@ -390,6 +390,7 @@ var REST_LABEL = { sup: "30–60 s", mid: "1–2 min", comp: "2–3 min" };
 var REST_SECS = { sup: 45, mid: 90, comp: 150 };
 
 var THEMES = [["auto", "Automático"], ["light", "Claro"], ["dark", "Noturno"]];
+var REST_ONOFF = [["on", "Ligado"], ["off", "Desligado"]];
 
 /* Abas da barra inferior. */
 var NAV = [
@@ -407,7 +408,7 @@ var LIMITS = {
   photoChars: 190000, photoImportChars: 200000
 };
 
-var TIMING = { saveDebounceMs: 500, restHideMs: 8000, restAddMs: 30000, connectMs: 8000, toastMs: 6000, retryMs: [1000, 3000, 10000] };
+var TIMING = { dayCheckMs: 60000, saveDebounceMs: 500, restHideMs: 8000, restAddMs: 30000, connectMs: 8000, toastMs: 6000, retryMs: [1000, 3000, 10000] };
 
 var TXT = {
   connecting: "Conectando…", saving: "Salvando…",
@@ -535,7 +536,7 @@ function cleanPlan(d) {
 }
 function cleanProfile(d) {
   var color = PALETTE.some(function (p) { return p.k === d.color; }) ? d.color : "azul";
-  return { kind: "profile", color: color, theme: d.theme === "light" || d.theme === "dark" ? d.theme : "auto", done: true };
+  return { kind: "profile", color: color, theme: d.theme === "light" || d.theme === "dark" ? d.theme : "auto", rest: d.rest !== false, done: true };
 }
 function cleanSession(m, d) {
   var day = m[2];
@@ -1475,7 +1476,7 @@ function statusText() {
 }
 function menuHtml() {
   return h("div", { class: "menu", role: "menu" },
-    [["prof", "Aparência"], ["exp", "Salvar cópia"], ["imp", "Restaurar cópia"], ["bk", "Backup no Drive"]].map(function (m) {
+    [["prof", "Configurações"], ["exp", "Salvar cópia"], ["imp", "Restaurar cópia"], ["bk", "Backup no Drive"]].map(function (m) {
       return h("button", { type: "button", role: "menuitem", class: "menu__item", "data-act": m[0] }, m[1]);
     }));
 }
@@ -1604,10 +1605,10 @@ VIEWS.afterTreino = updateProgress;
 
 /* @module welcome @layer 6  Tela inicial e Aparência: cor do app e modo claro ou noturno */
 function welcomeView() {
-  var cur = profile(), ob = S.ob || (S.ob = { color: cur ? cur.color : "azul", theme: cur ? (cur.theme || "auto") : "auto" });
+  var cur = profile(), ob = S.ob || (S.ob = { color: cur ? cur.color : "azul", theme: cur ? (cur.theme || "auto") : "auto", rest: cur ? cur.rest !== false : true });
   return h("div", { class: "welcome" },
     h("h1", null, APP.name),
-    h("p", { class: "lead" }, cur ? "Troque a cor e a aparência do app quando quiser." : "Organize o seu treino do seu jeito e acompanhe cada série."),
+    h("p", { class: "lead" }, cur ? "Troque a cor, a aparência e o cronômetro de descanso quando quiser." : "Organize o seu treino do seu jeito e acompanhe cada série."),
     sectionTitle("Cor do app"),
     h("div", { class: "swatches", role: "group", "aria-label": "Cor do app" }, PALETTE.map(function (p) {
       return h("button", { type: "button", class: "swatch", "data-act": "obcolor", "data-v": p.k, "aria-pressed": String(ob.color === p.k) }, h("i", { "aria-hidden": "true" }), p.l);
@@ -1615,6 +1616,9 @@ function welcomeView() {
     sectionTitle("Aparência", { class: "section-title u-mt-6" }),
     segmented(THEMES, ob.theme, "obtheme", "Aparência"),
     noteText("Automático segue o modo claro ou noturno do seu aparelho.", "u-mt-2"),
+    sectionTitle("Descanso entre séries", { class: "section-title u-mt-6" }),
+    segmented(REST_ONOFF, ob.rest ? "on" : "off", "obrest", "Descanso entre séries"),
+    noteText("Ligado: o cronômetro começa sozinho quando você marca uma série. Desligado: nada aparece na tela. O tempo de descanso de cada exercício continua guardado no plano.", "u-mt-2"),
     btn(cur ? "Salvar" : "Começar", { kind: "primary", block: true, act: "obgo", className: "u-mt-6" }),
     cur ? btn("Cancelar", { block: true, act: "obcancel", className: "u-mt-2" }) : noteText("Entrar com e-mail para usar em outros aparelhos: em breve.", "u-mt-4 u-center"));
 }
@@ -2090,7 +2094,9 @@ function tickRest() {
   p.time.textContent = Math.floor(left / 60) + ":" + pad2(left % 60);
   p.bar.style.width = Math.min(100, (left / Math.max(REST.total, left)) * 100) + "%";
 }
+function restOn() { var p = profile(); return !p || p.rest !== false; }
 function startRest(ex) {
+  if (!restOn()) return;
   stopRestTimers();
   REST.total = restSecs(ex); REST.end = Date.now() + REST.total * 1000;
   var p = restParts(); p.name.textContent = ex.name; p.live.textContent = "";
@@ -2309,6 +2315,21 @@ action("exp", function () { S.menu = false; render(); openExport(); });
 action("retrysave", function () { retryFailed(); });
 action("imp", function () { S.menu = false; render(); openImport(); });
 action("bk", function () { S.menu = false; render(); openBackup(); });
+/* App aberto de um dia para o outro: quem estava vendo "hoje" passa a ver o novo hoje (senão a sessão de ontem, com a série a mais, continua na tela).
+   Quem está olhando outra data de propósito não é mexido. A checagem de minuto em minuto não troca a tela com um campo em edição; ao voltar para o app (resume) troca sempre. */
+var DAYROLL = { seen: todayStr() };
+function rollDay(resume) {
+  var t = todayStr();
+  if (t === DAYROLL.seen) return;
+  var d = document.activeElement;
+  if (resume !== true && d && d.matches && d.matches("input, textarea, select")) return;
+  var wasToday = S.date === DAYROLL.seen;
+  DAYROLL.seen = t;
+  if (wasToday) setDate(t);
+}
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") rollDay(true); });
+window.addEventListener("pageshow", function () { rollDay(true); });
+setInterval(function () { rollDay(false); }, TIMING.dayCheckMs);
 action("dateprev", function () { setDate(addDays(S.date, -1)); });
 action("datenext", function () { setDate(addDays(S.date, 1)); });
 action("datetoday", function () { setDate(todayStr()); });
@@ -2317,11 +2338,13 @@ onChange(function (t) { return t.id === "date"; }, function (t) { setDate(t.valu
 /* ---- aparência (tela inicial e menu) ---- */
 action("prof", function () { S.menu = false; S.editProfile = true; S.ob = null; render(); });
 action("obtheme", function (b) { S.ob.theme = b.getAttribute("data-v"); applyTheme(S.ob.theme); render(); });
+action("obrest", function (b) { S.ob.rest = b.getAttribute("data-v") === "on"; render(); });
 action("obcolor", function (b) { S.ob.color = b.getAttribute("data-v"); applyColor(S.ob.color); render(); });
 action("obcancel", function () { S.editProfile = false; S.ob = null; applyLook(profile()); render(); });
 action("obgo", function () {
   if (!S.ob) return;
-  S.docs.profile = cleanDoc("profile", { kind: "profile", color: S.ob.color, theme: S.ob.theme });
+  S.docs.profile = cleanDoc("profile", { kind: "profile", color: S.ob.color, theme: S.ob.theme, rest: S.ob.rest });
+  if (S.ob.rest === false) skipRest();
   applyLook(S.docs.profile); touchDoc("profile"); S.editProfile = false; S.ob = null; render();
 });
 
