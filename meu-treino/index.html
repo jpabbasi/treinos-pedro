@@ -146,11 +146,12 @@ h2.section-title, .section-title { font: 700 24px/1.1 var(--font-display); text-
 .field__label { display: block; font: 600 14px/1.3 var(--font-text); margin-bottom: var(--space-1); }
 .field__label em { font-style: normal; font-weight: 500; color: var(--muted); }
 .field small { display: block; margin-top: var(--space-1); font-size: 12px; color: var(--muted); }
-.field input, .field select, .set-input, .sheet__text {
+.field input, .field select, .field textarea, .set-input, .sheet__text {
   width: 100%; min-height: var(--h-field); padding: 0 var(--space-3); border-radius: var(--radius-ctl);
   border: 1px solid var(--line-strong); background: var(--surface2); color: var(--fg); font-size: 16px;
   transition: border-color var(--dur-base) var(--ease);
 }
+.field textarea { padding: var(--space-3); min-height: 96px; line-height: 1.4; resize: vertical; font-family: inherit; }
 .field input[aria-invalid="true"] { border-color: var(--danger); }
 ::placeholder { color: var(--muted); opacity: 1; }
 .field--full { grid-column: 1 / -1; }
@@ -316,6 +317,16 @@ body.has-rest .toast { bottom: calc(var(--h-nav) + 140px + env(safe-area-inset-b
 .ex--skipped h3 { color: var(--muted); }
 .ex__badge--skip { display: inline-flex; background: var(--surface2); color: var(--muted); }
 .ex__actions .btn { padding: 0 var(--space-2); white-space: nowrap; }
+/* Nota e vídeo do exercício */
+.ex__note { white-space: pre-line; overflow-wrap: anywhere; }
+.nview, .nedit { margin-top: var(--space-2); }
+.nview, .nview summary { overflow-wrap: anywhere; }
+.nview__more summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-size: 14px; color: var(--muted); }
+.vlinks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.vlink { display: inline-flex; align-items: center; gap: 6px; min-height: var(--h-tap); padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--surface2); border: 1px solid var(--line-strong); color: var(--accent); font: 600 14px/1.2 var(--font-text); text-decoration: none; }
+.nbtn { min-height: var(--h-tap); padding: 0 var(--space-3); font-size: 14px; }
+.check-row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); min-height: var(--h-tap); font-size: 14px; }
+.check-row input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
 .ex__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-2); margin-top: var(--space-3); }
 .form { margin-top: var(--space-4); }
 .form .seg { margin-top: var(--space-3); }
@@ -402,7 +413,7 @@ var NAV = [
 
 /* Limites de validação (usados nas telas e na importação). */
 var LIMITS = {
-  name: 80, note: 200, title: 40, repsText: 30,
+  name: 80, note: 600, noteLinks: 5, title: 40, repsText: 30,
   sets: 30, reps: 999, minutes: 600, load: 9999,
   dayExercises: 80, listItems: 300, regItems: 1000,
   photoChars: 190000, photoImportChars: 200000
@@ -486,6 +497,8 @@ function cleanNum(v, max) {
   return n == null ? null : Math.min(n, max);
 }
 function cleanText(v, max) { return typeof v === "string" ? v.trim().slice(0, max) : ""; }
+/* Nota de exercício: várias linhas, sem quebras exageradas, até LIMITS.note. */
+function cleanNote(v) { return typeof v === "string" ? v.replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, LIMITS.note) : ""; }
 function cleanRest(v) { return REST_KEYS.indexOf(v) >= 0 ? v : "mid"; }
 function cleanKind(v) { return KIND_ORDER.indexOf(v) >= 0 ? v : "musc"; }
 
@@ -501,7 +514,7 @@ function cleanExercise(e) {
     if (rt) out.repsText = rt;
     out.rest = cleanRest(e.rest);
   } else out.min = clampInt(e.min, 1, LIMITS.minutes, 30);
-  var note = cleanText(e.note, LIMITS.note);
+  var note = cleanNote(e.note);
   if (note) out.note = note;
   return out;
 }
@@ -716,7 +729,7 @@ function exerciseFromForm(f, id) {
     if (!(min >= 1)) return { error: "Informe o tempo em minutos, como 30.", field: "bf-time" };
     e.min = Math.min(LIMITS.minutes, min);
   }
-  var note = String(f.note || "").trim().slice(0, LIMITS.note);
+  var note = cleanNote(String(f.note || ""));
   if (note) e.note = note;
   return { ex: e };
 }
@@ -1034,6 +1047,60 @@ function field(label, input, o) {
     h("span", { class: "field__label" }, label, o.opt ? h("em", null, " ", o.opt) : null),
     h("input", input), o.hint ? h("small", null, o.hint) : null);
 }
+var NOTE_URL = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+
+/* Identifica o editor aberto: dia e exercício (o mesmo exercício pode estar em vários dias). */
+function noteKey(day, id) { return day + ":" + id; }
+function noteHost(url) { var m = /^https?:\/\/([^\/?#:]+)/i.exec(url); return m ? m[1].toLowerCase().replace(/^(www|m)\./, "") : ""; }
+function linkLabel(url) {
+  var host = noteHost(url);
+  if (host === "youtu.be" || host === "youtube.com") return "Vídeo no YouTube";
+  if (host === "instagram.com") return "Vídeo no Instagram";
+  if (host === "tiktok.com") return "Vídeo no TikTok";
+  return "Abrir " + host;
+}
+/* { text: nota sem os links, links: [{ url, label }] }. Só http e https viram link. */
+function noteParts(note) {
+  var links = [], seen = {};
+  var text = String(note || "").replace(NOTE_URL, function (m) {
+    var tail = /[.,;:!?)\]]+$/.exec(m), url = tail ? m.slice(0, m.length - tail[0].length) : m;
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    if (noteHost(url) && !seen[url] && links.length < LIMITS.noteLinks) { seen[url] = 1; links.push({ url: url, label: linkLabel(url) }); }
+    return "";
+  });
+  text = text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/\(\s*\)/g, "").replace(/[ \t]{2,}/g, " ").trim();
+  return { text: text, links: links };
+}
+/* Texto curto para a lista do Organizar. */
+function noteHint(note) {
+  var p = noteParts(note), t = p.text.replace(/\s+/g, " ");
+  if (t.length > 50) t = t.slice(0, 49).trim() + "…";
+  return (t ? " · " + t : "") + (p.links.length ? " · ▶ vídeo" : "");
+}
+/* Quantos outros dias têm o mesmo exercício (mesmo id). */
+function sameExerciseDays(pd, day, id) {
+  return DAYS.filter(function (d) { return d !== day && ((pd.days || {})[d] || []).some(function (e) { return e.id === id; }); });
+}
+/* Grava a nota no exercício do dia; com allDays, também nos outros dias que têm o mesmo id. Devolve quantos exercícios mudaram. */
+function setExerciseNote(pd, day, id, note, allDays) {
+  var n = cleanNote(note), days = allDays ? [day].concat(sameExerciseDays(pd, day, id)) : [day], count = 0;
+  days.forEach(function (d) {
+    ((pd.days || {})[d] || []).forEach(function (e) {
+      if (e.id !== id) return;
+      if (n) e.note = n; else delete e.note;
+      count++;
+    });
+  });
+  return count;
+}
+
+/* Campo de várias linhas (nota). A primeira quebra de linha do conteúdo é ignorada pelo navegador, por isso o "\n" na frente. */
+function textareaField(label, attrs, value, o) {
+  o = o || {};
+  return h("label", { class: cls("field", o.className), "for": attrs.id },
+    h("span", { class: "field__label" }, label, o.opt ? h("em", null, " ", o.opt) : null),
+    h("textarea", attrs, "\n" + (value || "")), o.hint ? h("small", null, o.hint) : null);
+}
 function selectField(label, id, options, value, o) {
   o = o || {};
   return h("label", { class: cls("field", o.className), "for": id },
@@ -1113,7 +1180,8 @@ var ICON_PATHS = {
   pencil: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
   up: "M6 15l6-6 6 6",
   down: "M6 9l6 6 6-6",
-  chart: "M4 19V5M4 19h16M8 15l4-5 3 3 4-6"
+  chart: "M4 19V5M4 19h16M8 15l4-5 3 3 4-6",
+  play: "M8 5v14l11-7z"
 };
 /* icon("check") -> Raw com o SVG; size em pixels (padrão 24) */
 function icon(name, size) {
@@ -1384,7 +1452,7 @@ function restOptions() { return REST_KEYS.map(function (k) { return [k, REST_LAB
 function planRow(e, i, count) {
   var conf = S.confirm === "ex:" + e.id;
   return h("li", { class: "row row--plan" },
-    h("div", { class: "row__main" }, h("b", null, (i + 1) + ". " + e.name), h("span", null, describeExercise(e) + (e.note ? " · " + e.note : ""))),
+    h("div", { class: "row__main" }, h("b", null, (i + 1) + ". " + e.name), h("span", null, describeExercise(e) + noteHint(e.note))),
     h("div", { class: "row__btns" },
       iconBtn("up", { label: "Subir " + e.name, act: "bup", data: { id: e.id }, disabled: i === 0, size: 20 }),
       iconBtn("down", { label: "Descer " + e.name, act: "bdown", data: { id: e.id }, disabled: i === count - 1, size: 20 }),
@@ -1405,7 +1473,7 @@ function exerciseForm(f, list) {
       selectField("Descanso entre séries", "bf-rest", restOptions(), f.rest, { className: "field--full" })),
     h("div", { class: "grid2", id: "bf-min", hidden: musc },
       field("Tempo", { id: "bf-time", inputmode: "numeric", autocomplete: "off", maxlength: 3, value: f.min }, { opt: "min" })),
-    field("Observação", { id: "bf-note", maxlength: LIMITS.note, autocomplete: "off", value: f.note }, { opt: "opcional" }),
+    textareaField("Nota e vídeo", { id: "bf-note", rows: 3, maxlength: LIMITS.note, autocomplete: "off", placeholder: "Dicas de execução ou link de vídeo" }, f.note, { opt: "opcional" }),
     h("p", { class: "form__err", id: "bf-err", role: "alert" }),
     h("div", { class: "form__actions" },
       btn(editing ? "Salvar alteração" : "Adicionar ao dia", { kind: "primary", act: "badd" }),
@@ -1550,13 +1618,37 @@ function skippedCard(ex, n) {
     h("p", { class: "ex__note" }, "Sem séries neste dia. O exercício continua no seu treino."),
     h("div", { class: "ex__actions" }, btn("Desfazer", { act: "unskip", data: { ex: ex.id } })));
 }
+/* Nota do exercício: texto, botões de vídeo (links) e editor. Nota longa fica recolhida, os vídeos ficam sempre à mão. */
+function noteBlock(ex) {
+  if (S.noteEx === noteKey(S.day, ex.id)) return noteEditor(ex);
+  var p = noteParts(ex.note), has = p.text || p.links.length;
+  var edit = btn(has ? "Editar nota" : "+ Nota e vídeo", { act: "noteedit", data: { ex: ex.id }, className: "nbtn", label: (has ? "Editar nota de " : "Adicionar nota e vídeo a ") + ex.name });
+  if (!has) return h("div", { class: "nview" }, edit);
+  var long = p.text.length > 110 || p.text.indexOf("\n") >= 0;
+  return h("div", { class: "nview" },
+    !p.text ? null : long
+      ? h("details", { class: "nview__more" }, h("summary", null, p.text.split("\n")[0].slice(0, 70).trim() + "…"), h("p", { class: "ex__note" }, p.text))
+      : h("p", { class: "ex__note" }, p.text),
+    h("div", { class: "vlinks" }, p.links.map(function (l) {
+      return h("a", { class: "vlink", href: l.url, target: "_blank", rel: "noopener noreferrer" }, icon("play", 16), " ", l.label);
+    }), edit));
+}
+function noteEditor(ex) {
+  var pd = planDoc(false), others = pd ? sameExerciseDays(pd, S.day, ex.id) : [];
+  return h("div", { class: "nedit" },
+    textareaField("Nota e vídeo", { id: "nt-" + ex.id, rows: 5, maxlength: LIMITS.note, autocomplete: "off", placeholder: "Dicas de execução, ajuste da máquina. Cole aqui o link do vídeo (YouTube, Instagram...)." }, S.noteDraft, { hint: "Links viram botão de vídeo. Até " + LIMITS.note + " caracteres." }),
+    others.length ? h("label", { class: "check-row" }, h("input", { type: "checkbox", id: "nt-all", checked: !!S.noteAll }),
+      h("span", null, "Usar também em " + others.map(function (d) { return DAY_NAME[d].toLowerCase(); }).join(", "))) : null,
+    h("div", { class: "ex__actions" }, btn("Salvar", { kind: "primary", act: "notesave", data: { ex: ex.id } }), btn("Cancelar", { act: "notecancel" })));
+}
 function exerciseCard(ex, n) {
   if (isSkipped(S.docs, S.date, S.day, ex.id)) return skippedCard(ex, n);
   var last = lastFor(S.docs, ex, S.date, sessionId(), PLAN.canon), rows = sessionSets(ex, false), isMin = ex.tracking === "min";
   return h("section", { class: "ex card", "data-ex": ex.id },
     h("div", { class: "ex__head" }, h("span", { class: "ex__n" }, n),
-      h("div", null, h("h3", null, ex.name), h("p", { class: "ex__target" }, targetLine(ex)), ex.note ? h("p", { class: "ex__note" }, ex.note) : null),
+      h("div", null, h("h3", null, ex.name), h("p", { class: "ex__target" }, targetLine(ex)), null),
       h("span", { class: "ex__badge" }, icon("check", 16), " Feito")),
+    noteBlock(ex),
     last ? h("p", { class: "last" }, h("em", null, "Última vez (" + shortDate(last.date) + "): "), fmtSets(ex.tracking, last.sets)) : null,
     last && reachedTop(ex, last) ? h("p", { class: "ex__tip" }, "Você chegou ao topo da faixa. Hoje tente uma carga um pouco maior.") : null,
     h("div", { class: "sets" },
@@ -2083,6 +2175,7 @@ function showRest(show) {
   document.body.classList.toggle("has-rest", show);
 }
 function tickRest() {
+  if (!restOn()) { skipRest(); return; }   /* desligado: nada de contagem, aviso ou vibração, mesmo com um cronômetro já em andamento */
   var p = restParts(), left = Math.ceil((REST.end - Date.now()) / 1000);
   if (left <= 0) {
     clearInterval(REST.iv); REST.iv = 0;
@@ -2103,6 +2196,7 @@ function startRest(ex) {
   showRest(true); tickRest(); REST.iv = setInterval(tickRest, 250);
 }
 function adjustRest(deltaMs) {
+  if (!restOn()) { skipRest(); return; }
   clearTimeout(REST.hide);
   if (!REST.iv) { REST.end = Date.now(); REST.total = 0; }
   REST.end = Math.max(Date.now() + 1000, REST.end + deltaMs);
@@ -2113,6 +2207,7 @@ function adjustRest(deltaMs) {
 }
 function skipRest() { stopRestTimers(); showRest(false); }
 function bindRest() {
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && !restOn()) skipRest(); });
   $("restAdd").addEventListener("click", function () { adjustRest(TIMING.restAddMs); });
   $("restSub").addEventListener("click", function () { adjustRest(-TIMING.restAddMs); });
   $("restSkip").addEventListener("click", skipRest);
@@ -2293,9 +2388,9 @@ function bindEvents() {
 }
 
 /* @module navactions @layer 8  Ações de navegação: abas, datas, menu, aparência e calendário */
-function showView(view) { S.view = view; S.confirm = null; S.menu = false; render(); window.scrollTo(0, 0); }
+function showView(view) { S.view = view; S.confirm = null; closeNote(); S.menu = false; render(); window.scrollTo(0, 0); }
 function setDate(date) {
-  S.date = isValidDate(date) ? date : todayStr(); S.day = dayForDate(S.date); render();
+  S.date = isValidDate(date) ? date : todayStr(); S.day = dayForDate(S.date); closeNote(); render();
 }
 
 action("view", function (b) { showView(b.getAttribute("data-view")); });
@@ -2303,7 +2398,7 @@ action("view", function (b) { showView(b.getAttribute("data-view")); });
 action("day", function (b) {
   var d = b.getAttribute("data-day"), diff = DAYS.indexOf(d) - DAYS.indexOf(dayForDate(S.date));
   if (diff > 3) diff -= 7; else if (diff < -3) diff += 7;
-  S.date = addDays(S.date, diff); S.day = d; render();
+  S.date = addDays(S.date, diff); S.day = d; closeNote(); render();
 });
 action("corpotab", function (b) { S.corpo = b.getAttribute("data-v") === "fotos" ? "fotos" : "med"; S.confirm = null; render(); });
 action("more", function () {
@@ -2315,6 +2410,24 @@ action("exp", function () { S.menu = false; render(); openExport(); });
 action("retrysave", function () { retryFailed(); });
 action("imp", function () { S.menu = false; render(); openImport(); });
 action("bk", function () { S.menu = false; render(); openBackup(); });
+function closeNote() { S.noteEx = null; S.noteDraft = ""; S.noteAll = false; }
+
+action("noteedit", function (b) {
+  var id = b.getAttribute("data-ex"), pd = planDoc(false), ex = pd && findExercise(pd, S.day, id);
+  if (!ex) return;
+  S.noteEx = noteKey(S.day, id); S.noteDraft = ex.note || ""; S.noteAll = false; S.confirm = null; render();
+  var t = $("nt-" + id); if (t && t.focus) t.focus();
+});
+action("notecancel", function () { closeNote(); render(); });
+action("notesave", function (b) {
+  var id = b.getAttribute("data-ex"), pd = planDoc(false), t = $("nt-" + id);
+  if (!pd || !t) return;
+  setExerciseNote(pd, S.day, id, t.value, S.noteAll);
+  closeNote(); savePlan(); render();
+});
+onInput(function (t) { return /^nt-/.test(t.id || ""); }, function (t) { S.noteDraft = t.value; });
+onChange(function (t) { return t.id === "nt-all"; }, function (t) { S.noteAll = !!t.checked; });
+
 /* App aberto de um dia para o outro: quem estava vendo "hoje" passa a ver o novo hoje (senão a sessão de ontem, com a série a mais, continua na tela).
    Quem está olhando outra data de propósito não é mexido. A checagem de minuto em minuto não troca a tela com um campo em edição; ao voltar para o app (resume) troca sempre. */
 var DAYROLL = { seen: todayStr() };
@@ -2438,7 +2551,7 @@ onInput(function (t) { return t.id === "bt"; }, function (t) {
   var label = appEl.querySelector('[data-bday="' + d + '"] span');
   if (label) label.textContent = PLAN.days[d].tab;
 });
-onEnter(function (t) { return /^bf-(name|sets|reps|time|note)$/.test(t.id || ""); }, function (t, e) { e.preventDefault(); submitForm(); });
+onEnter(function (t) { return /^bf-(name|sets|reps|time)$/.test(t.id || ""); }, function (t, e) { e.preventDefault(); submitForm(); });
 /* Escolher um exercício já usado preenche séries e repetições da última vez, se o formulário estiver intocado. */
 onChange(function (t) { return t.id === "bf-name"; }, function (t) {
   var pd = planDoc(false), name = t.value.trim().toLowerCase();
