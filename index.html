@@ -320,9 +320,10 @@ details.sess dd { margin: 0; color: var(--muted); font-size: 14px; font-variant-
       "Esforço: deixe 1 a 2 repetições de reserva nos compostos. Nos isoladores, a última série pode ir até a falha. No punho, 2 a 3 de reserva.",
       "Descanso: 2 a 3 min nos compostos, 1 a 2 min nos demais. Superset de punho com 30 a 60 s.",
       "Volume: rode 4 semanas. Se carga e repetições nos principais seguem iguais ou sobem, mantenha. Se caírem por 2 semanas, tire as séries novas. Semana leve a cada 6 a 8 semanas.",
-      "Muay thai: sem musculação nos dias de muay thai (6 horas de intervalo se quiser encaixar algo). Se a perna atrapalhar a segunda, reduza 2 a 4 séries das pernas.",
+      "Muay thai: sem musculação nos dias de muay thai (6 horas de intervalo se quiser encaixar algo). Se a perna de sábado atrapalhar a segunda, corte extensora e abdutora para 2.",
       "Punho: carga moderada, controle e progressão lenta, com 1 repetição a mais por semana antes de subir a carga. Flexores e extensores sempre juntos. Dor no punho, pare.",
       "Lombar: o stiff (sábado) e as costas (domingo) pesam na lombar. Se reclamar, troque o stiff por outro exercício de posterior.",
+      "Fora do plano: abdômen, pescoço e flexores do quadril ficam com o muay thai (abdominais, clinch, chutes e joelhadas). É escolha, não esquecimento.",
       "Ao tocar no check de uma série vazia, o app copia a carga e as repetições da última vez."
     ]
   };/*ENDAPP*/
@@ -334,12 +335,13 @@ details.sess dd { margin: 0; color: var(--muted); font-size: 14px; font-variant-
     seg: { tab: "Muay thai", title: "Muay thai", sub: "Sem musculação hoje", place: "", rest: true, ex: [] },
     qua: { tab: "Muay thai", title: "Muay thai", sub: "Sem musculação hoje", place: "", rest: true, ex: [] },
     sex: { tab: "Muay thai", title: "Muay thai", sub: "Sem musculação hoje", place: "", rest: true, ex: [] },
-    ter: { tab: "Peito", title: "Peito + Tríceps", sub: "Peitoral, tríceps, antebraço e panturrilha", place: "", notes: [
+    ter: { tab: "Peito", title: "Peito + Tríceps", sub: "Peitoral, tríceps, antebraço, panturrilha e tibial", place: "", notes: [
       "Peito completo: reto (meio), inclinado (superior), cross over alto (inferior e adução) e cross over baixo (superior alongado).",
       "Paralela: tronco reto e cotovelos junto do corpo levam a carga para o tríceps. Inclinar para a frente leva mais para o peito.",
       "Extensão acima da cabeça: em um estudo de 12 semanas (Maeo e colegas, com iniciantes), todas as cabeças do tríceps cresceram mais. A corda cobre a lateral e a medial.",
       "Antebraço: flexores e extensores do punho em superset, carga moderada, parando 2 a 3 repetições antes da falha e descendo em 2 a 3 segundos. Nunca insista com dor no punho.",
-      "Panturrilha em pé 3 vezes por semana (terça, sábado e domingo)."
+      "Panturrilha em pé 3 vezes por semana (terça, sábado e domingo).",
+      "Tibial anterior: era o único músculo da perna sem trabalho direto. Costas na parede, calcanhares no chão, suba a ponta dos pés. Para hipertrofia o ganho é pequeno, o motivo é equilíbrio com a panturrilha e tornozelo para o muay thai."
     ], ex: [
       { id: "supinoreto", name: "Supino reto", sets: 4, reps: [6, 10], rest: "comp" },
       { id: "supinoinc", name: "Supino inclinado (banco a 30 a 45°)", sets: 3, reps: [8, 12], rest: "comp" },
@@ -350,19 +352,22 @@ details.sess dd { margin: 0; color: var(--muted); font-size: 14px; font-variant-
       { id: "triccorda", name: "Tríceps corda", sets: 2, reps: [12, 15], rest: "iso" },
       { id: "roscapunho", name: "Rosca de punho (flexores)", sets: 2, reps: [15, 20], rest: "sup", note: "Superset com a extensão de punho. Pare 2 a 3 repetições antes da falha." },
       { id: "extpunho", name: "Extensão de punho (extensores)", sets: 3, reps: [15, 20], rest: "sup", note: "Superset com a rosca de punho. Pare 2 a 3 repetições antes da falha." },
-      { id: "pantpe", name: "Panturrilha em pé", sets: 3, reps: [10, 15], rest: "iso" }
+      { id: "pantpe", name: "Panturrilha em pé", sets: 3, reps: [10, 15], rest: "iso" },
+      { id: "tibial", name: "Elevação de ponta de pé (tibial anterior)", sets: 2, reps: [15, 20], rest: "iso", note: "Costas na parede, calcanhares no chão, suba a ponta dos pés." }
     ] },
-    qui: { tab: "Ombros", title: "Ombros + Extras", sub: "Deltoides, peitoral superior, dorsais e antebraço", place: "", notes: [
-      "Ombros: desenvolvimento (anterior), elevação lateral e no cabo (lateral) e voador invertido (posterior).",
+    qui: { tab: "Ombros", title: "Ombros + Extras", sub: "Deltoides, trapézio inferior, peitoral superior, dorsais e antebraço", place: "", notes: [
+      "Aquecimento (não conta no volume): 2x15 de rotação externa na polia, bem leve, antes do desenvolvimento. Trabalha o manguito rotador, que segura o ombro nos supinos e no soco.",
+      "Ombros: anterior no desenvolvimento, lateral nas duas elevações, posterior no voador invertido. Lateral e posterior têm um 2º dia no domingo.",
+      "Elevação em Y: deitado de barriga no banco a 30 a 45°, braços em Y, polegar para cima. Foi o exercício que mais recrutou o trapézio inferior num estudo da ACE. Carga leve, sem jogar o corpo.",
       "Supino inclinado com halteres: 3 séries extras de peito. Se a quinta ficar longa, tire essas 3.",
-      "Costas 2 vezes por semana: o ganho vem de dividir o volume em 2 dias.",
-      "Rotação e desvio: comece com 1 a 2 kg, em movimento lento e sem dor.",
-      "A quinta tem cerca de 75 a 80 minutos (estimativa do plano)."
+      "Costas 2 vezes por semana: aqui puxador neutro e braço reto, domingo o resto.",
+      "Rotação e desvio: comece com 1 a 2 kg, em movimento lento e sem dor."
     ], ex: [
       { id: "desenv", name: "Desenvolvimento barra frente", sets: 4, reps: [8, 12], rest: "comp" },
       { id: "elevlat", name: "Elevação lateral", sets: 4, reps: [12, 15], rest: "iso" },
       { id: "elevlatcabo", name: "Elevação lateral no cabo", sets: 3, reps: [12, 15], rest: "iso" },
       { id: "elevpost", name: "Elevação posterior (voador invertido)", sets: 3, reps: [12, 15], rest: "iso" },
+      { id: "elevy", name: "Elevação em Y (banco inclinado, halteres leves)", sets: 2, reps: [12, 15], rest: "iso", note: "Deitado de barriga no banco a 30 a 45°, braços em Y, polegar para cima. Carga leve, sem jogar o corpo." },
       { id: "supinoinchalt", name: "Supino inclinado com halteres", sets: 3, reps: [8, 12], rest: "comp", note: "kg de cada halter. Se a quinta ficar longa, tire essas 3 séries." },
       { id: "puxneutra", name: "Puxador com pegada neutra no triângulo", sets: 3, reps: [10, 12], rest: "comp" },
       { id: "bracoreto", name: "Puxada de braço reto na polia", sets: 3, reps: [12, 15], rest: "iso" },
@@ -388,28 +393,31 @@ details.sess dd { margin: 0; color: var(--muted); font-size: 14px; font-variant-
       { id: "pantpe", name: "Panturrilha em pé", sets: 4, reps: [8, 12], rest: "iso", note: "A mais pesada da semana. Pausa de 1 s embaixo." },
       { id: "pantsent", name: "Panturrilha sentada", sets: 3, reps: [10, 15], rest: "iso", note: "Pausa de 1 s embaixo." }
     ] },
-    dom: { tab: "Costas", title: "Costas + Bíceps", sub: "Dorsais, trapézio, bíceps, braquiorradial e panturrilha", place: "", notes: [
-      "Costas: puxador alto frente e puxador no triângulo (verticais), cavalinho, remada na máquina e remada baixa com triângulo (horizontais). Puxe a barra para o peito, com leve inclinação do tronco.",
-      "Remada na máquina com apoio no peito: equilibra o volume horizontal com o vertical.",
-      "Antebraço: a rosca inversa trabalha o braquiorradial junto com a rosca martelo.",
-      "Volume: 13 séries de costas (12 se fizer 2 na remada na máquina), mais 6 na quinta, e 8 de bíceps."
+    dom: { tab: "Costas", title: "Costas + Bíceps", sub: "Dorsais, trapézio, romboides, deltoide lateral e posterior, bíceps, braquial e braquiorradial", place: "", notes: [
+      "Costas: 5 séries de puxada vertical (largura) e 7 de remada (espessura). Larga puxa trapézio médio e romboides, estreita puxa latíssimo. Na cavalinho, desça até esticar os braços e abrir as escápulas.",
+      "Ombro lateral e posterior entram aqui também: são os músculos que mais dão largura e volume 3D ao ombro, e passam a ter 2 dias por semana.",
+      "Braço: bíceps (W e inclinada), braquial (martelo) e braquiorradial (inversa no Scott, com cotovelo travado). Barra fixa: se quiser praticar, máquina assistida ou descidas de 3 a 5 s no fim.",
+      "Pernas no sábado e costas no domingo pesam na lombar em dias seguidos. Se reclamar, troque a cavalinho por remada com apoio no peito."
     ], ex: [
       { id: "puxador", name: "Puxador alto frente (barra ao peito)", sets: 3, reps: [10, 12], rest: "comp", note: "Puxe a barra para o peito, com leve inclinação do tronco." },
-      { id: "puxneutra", name: "Puxador com pegada neutra no triângulo", sets: 2, reps: [10, 12], rest: "comp" },
-      { id: "cavalinho", name: "Remada cavalinho", sets: 3, reps: [8, 10], rest: "comp" },
-      { id: "remadamaq", name: "Remada na máquina com apoio no peito", sets: 3, reps: [10, 12], rest: "comp", note: "Faça 2 a 3 séries. Se o dia ficar longo, corte para 2." },
-      { id: "remadabaixa", name: "Remada baixa com triângulo", sets: 2, reps: [10, 12], rest: "comp" },
+      { id: "puxneutra", name: "Puxador com pegada neutra no triângulo", sets: 2, reps: [10, 12], rest: "comp", note: "No lugar da barra fixa." },
+      { id: "cavalinho", name: "Remada cavalinho", sets: 3, reps: [8, 10], rest: "comp", note: "Desça até esticar os braços e abrir as escápulas." },
+      { id: "remadabaixa", name: "Remada baixa pegada larga", sets: 2, reps: [10, 12], rest: "comp" },
+      { id: "remadauni", name: "Remada unilateral com halter", sets: 2, reps: [10, 12], rest: "comp", note: "Reps por lado." },
+      { id: "encolh", name: "Encolhimento (halteres ou barra)", sets: 3, reps: [10, 15], rest: "iso" },
+      { id: "elevlat2", name: "Elevação lateral (halter ou cabo)", sets: 3, reps: [12, 15], rest: "iso", note: "2º dia de ombro lateral." },
+      { id: "crucinv", name: "Crucifixo invertido na polia", sets: 2, reps: [12, 15], rest: "iso", note: "2º dia de ombro posterior." },
       { id: "rosca", name: "Rosca direta W", sets: 3, reps: [8, 12], rest: "iso" },
       { id: "martelo", name: "Rosca martelo", sets: 3, reps: [10, 12], rest: "iso" },
       { id: "roscainc", name: "Rosca inclinada no banco (45 a 60 graus)", sets: 2, reps: [10, 12], rest: "iso" },
-      { id: "roscainv", name: "Rosca inversa (pegada pronada)", sets: 2, reps: [10, 12], rest: "iso" },
+      { id: "roscainv", name: "Rosca inversa no banco Scott (barra W)", sets: 2, reps: [10, 12], rest: "iso", note: "Cotovelo apoiado no banco." },
       { id: "pantpe", name: "Panturrilha em pé", sets: 3, reps: [10, 15], rest: "iso", note: "Pausa de 1 s embaixo." }
     ] }
   };/*ENDPLAN*/
 
   var NAMES = {}, TYPES = {};
   /* exercícios de versões anteriores da ficha: mantêm o nome no histórico */
-  [["barrafixa", "Barra fixa"], ["remadamaq", "Remada máquina"], ["extensorauni", "Cadeira extensora unilateral"]].forEach(function (x) { NAMES[x[0]] = x[1]; TYPES[x[0]] = "load"; });
+  [["barrafixa", "Barra fixa"], ["remadamaq", "Remada máquina (com apoio no peito)"], ["extensorauni", "Cadeira extensora unilateral"]].forEach(function (x) { NAMES[x[0]] = x[1]; TYPES[x[0]] = "load"; });
   Object.keys(PLAN).forEach(function (d) { PLAN[d].ex.forEach(function (e) { NAMES[e.id] = e.name; TYPES[e.id] = e.type || "load"; }); });
 
   function todayStr() {
