@@ -230,6 +230,8 @@ body.has-rest .toast { bottom: calc(var(--h-nav) + 140px + env(safe-area-inset-b
 .daystrip__day[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .daystrip__day[aria-selected="true"] span { color: var(--accent-fg); }
 .daystrip__day[aria-selected="true"] .daystrip__dot::before { background: var(--accent-fg); }
+.extra-btn { width: 100%; min-height: var(--h-tap); margin-top: var(--space-2); padding: 0 var(--space-3); border: 1px dashed var(--line-strong); border-radius: var(--radius-ctl); background: transparent; color: var(--muted); font: 600 14px/1.2 var(--font-text); }
+.extra-btn[aria-pressed="true"] { border-style: solid; border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
 
 .rest { position: fixed; left: var(--page-x); right: var(--page-x); bottom: calc(var(--h-nav) + var(--space-2) + env(safe-area-inset-bottom, 0px)); z-index: var(--z-rest); max-width: 528px; margin: 0 auto; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-float); }
 .rest__bar { height: 4px; background: var(--surface2); }
@@ -317,6 +319,15 @@ body.has-rest .toast { bottom: calc(var(--h-nav) + 140px + env(safe-area-inset-b
 .ex--skipped h3 { color: var(--muted); }
 .ex__badge--skip { display: inline-flex; background: var(--surface2); color: var(--muted); }
 .ex__actions .btn { padding: 0 var(--space-2); white-space: nowrap; }
+.ex__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-2); margin-top: var(--space-3); }
+.form { margin-top: var(--space-4); }
+.form .seg { margin-top: var(--space-3); }
+.cardio { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); }
+.cardio__t { margin: 0; font: 600 14px/1.3 var(--font-text); }
+.cardio .prog__bar { margin-top: var(--space-2); }
+.cardio__s { margin: var(--space-2) 0 0; }
+.cardio.is-done .prog__bar i { background: var(--ok); }
+
 /* Nota e vídeo do exercício */
 .ex__note { white-space: pre-line; overflow-wrap: anywhere; }
 .nview, .nedit { margin-top: var(--space-2); }
@@ -327,9 +338,6 @@ body.has-rest .toast { bottom: calc(var(--h-nav) + 140px + env(safe-area-inset-b
 .nbtn { min-height: var(--h-tap); padding: 0 var(--space-3); font-size: 14px; }
 .check-row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); min-height: var(--h-tap); font-size: 14px; }
 .check-row input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
-.ex__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-2); margin-top: var(--space-3); }
-.form { margin-top: var(--space-4); }
-.form .seg { margin-top: var(--space-3); }
 
 :root[data-color="azul"] { --accent: #1f5fbf; --accent-fg: #ffffff; --accent-soft: rgba(31,95,191,0.10); }
 :root[data-color="roxo"] { --accent: #6a49c2; --accent-fg: #ffffff; --accent-soft: rgba(106,73,194,0.10); }
@@ -385,8 +393,14 @@ var APP = {
   ]
 };
 var DAYS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
-var DAY_NAME = { seg: "Segunda", ter: "Terça", qua: "Quarta", qui: "Quinta", sex: "Sexta", sab: "Sábado", dom: "Domingo" };
-var DAY_LABEL = { seg: "Seg", ter: "Ter", qua: "Qua", qui: "Qui", sex: "Sex", sab: "Sáb", dom: "Dom" };
+/* Treino extra opcional: sem dia fixo, fica ao lado da semana e vale para qualquer data. Tem plano e sessões próprios, como um oitavo dia. */
+var EXTRA = "ext";
+var ALL_DAYS = DAYS.concat([EXTRA]);
+var DAY_NAME = { seg: "Segunda", ter: "Terça", qua: "Quarta", qui: "Quinta", sex: "Sexta", sab: "Sábado", dom: "Domingo", ext: "Treino extra" };
+var DAY_LABEL = { seg: "Seg", ter: "Ter", qua: "Qua", qui: "Qui", sex: "Sex", sab: "Sáb", dom: "Dom", ext: "Extra" };
+/* Entra uma vez só no plano de quem ainda não tem treino extra (marca "xs" no plano). Depois disso o treino extra é só da pessoa. */
+var EXTRA_TITLE = "Treino extra";
+var EXTRA_SEED = [];
 var WEEKDAY_BY_JS = { 0: "dom", 1: "seg", 2: "ter", 3: "qua", 4: "qui", 5: "sex", 6: "sab" };
 var MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
@@ -414,12 +428,12 @@ var NAV = [
 /* Limites de validação (usados nas telas e na importação). */
 var LIMITS = {
   name: 80, note: 600, noteLinks: 5, title: 40, repsText: 30,
-  sets: 30, reps: 999, minutes: 600, load: 9999,
+  sets: 30, reps: 999, minutes: 600, load: 9999, cardioGoal: 1200,
   dayExercises: 80, listItems: 300, regItems: 1000,
   photoChars: 190000, photoImportChars: 200000
 };
 
-var TIMING = { dayCheckMs: 60000, saveDebounceMs: 500, restHideMs: 8000, restAddMs: 30000, connectMs: 8000, toastMs: 6000, retryMs: [1000, 3000, 10000] };
+var TIMING = { saveDebounceMs: 500, restHideMs: 8000, restAddMs: 30000, connectMs: 8000, toastMs: 6000, retryMs: [1000, 3000, 10000], dayCheckMs: 60000 };
 
 var TXT = {
   connecting: "Conectando…", saving: "Salvando…",
@@ -526,7 +540,8 @@ function cleanListItem(it) {
 }
 function cleanPlan(d) {
   var out = { kind: "plan", days: {}, titles: {}, list: [], reg: {} };
-  DAYS.forEach(function (k) {
+  if (d.xs === true) out.xs = true;
+  ALL_DAYS.forEach(function (k) {
     var arr = d.days && Array.isArray(d.days[k]) ? d.days[k] : [];
     out.days[k] = arr.slice(0, LIMITS.dayExercises).map(cleanExercise).filter(Boolean);
     out.days[k].forEach(function (e) { out.reg[e.id] = [e.name, e.kind]; });
@@ -545,6 +560,8 @@ function cleanPlan(d) {
     var c = cleanListItem(it);
     if (c) out.list.push(c);
   });
+  var g = Math.round(Number(d.cardioGoal));
+  if (isFinite(g) && g >= 1 && g <= LIMITS.cardioGoal) out.cardioGoal = g;
   return out;
 }
 function cleanProfile(d) {
@@ -553,7 +570,7 @@ function cleanProfile(d) {
 }
 function cleanSession(m, d) {
   var day = m[2];
-  if (!isValidDate(m[1]) || DAYS.indexOf(day) < 0 || !d.sets || typeof d.sets !== "object") return null;
+  if (!isValidDate(m[1]) || ALL_DAYS.indexOf(day) < 0 || !d.sets || typeof d.sets !== "object") return null;
   var sets = {};
   Object.keys(d.sets).forEach(function (k) {
     var arr = d.sets[k];
@@ -606,6 +623,67 @@ function cleanDocs(map) {
   return { items: items, bad: bad, total: total };
 }
 
+/* @module cardio @layer 3  Meta semanal de cardio: minutos feitos na semana (segunda a domingo) contra a meta */
+function weekStartOf(date) {
+  var p = date.split("-").map(Number), w = (new Date(p[0], p[1] - 1, p[2]).getDay() + 6) % 7;   /* 0 = segunda */
+  return addDays(date, -w);
+}
+/* Minutos de cardio feitos (séries marcadas) na semana da data. Só conta exercícios do tipo cardio; luta fica de fora. */
+function weekCardioMinutes(docs, date, kindOf) {
+  var start = weekStartOf(date), total = 0;
+  DAYS.forEach(function (day, i) {
+    var d = docs[docIds.session(addDays(start, i), day)];
+    if (!d || !d.sets) return;
+    Object.keys(d.sets).forEach(function (id) {
+      if (kindOf[id] !== "cardio") return;
+      d.sets[id].forEach(function (s) { if (s.done && s.reps > 0) total += s.reps; });
+    });
+  });
+  return Math.round(total * 10) / 10;
+}
+function hasCardioInPlan(pd) {
+  return !!pd && DAYS.some(function (d) { return ((pd.days || {})[d] || []).some(function (e) { return e.kind === "cardio"; }); });
+}
+
+/* @module estimate @layer 3  Duração estimada do treino do dia (só para planejar o horário; funções puras) */
+/* Premissas: 3 s por repetição (a revisão de Schoenfeld e colegas, 2015, achou ganho de massa parecido com 0,5 a 8 s por repetição),
+   o descanso escolhido em cada exercício, 45 s para trocar de aparelho ou ajustar a carga, e sem aquecimento. O descanso depois da última série não conta. */
+var EST = { repSecs: 3, defaultSetSecs: 30, setupSecs: 45, roundMin: 5 };
+
+/* Duração de uma série: tempo em segundos ("40-60 s", "1 min") ou repetições vezes EST.repSecs. */
+function estSetSecs(e) {
+  var t = String(e.repsText || ""), m = /(\d{1,3})(?:\s*(?:-|–|—|a)\s*(\d{1,3}))?\s*(min|s|seg)\b/i.exec(t);
+  if (m) {
+    var a = +m[1], b = m[2] ? +m[2] : a, mid = (a + b) / 2;
+    return /^min/i.test(m[3]) ? mid * 60 : mid;
+  }
+  var r = e.reps || [0, 0], avg = (r[0] + r[1]) / 2;
+  return avg > 0 ? avg * EST.repSecs : EST.defaultSetSecs;
+}
+/* Segundos de um exercício do plano (formato do plano ou o da tela). */
+function estExerciseSecs(e) {
+  var load = e.tracking ? e.tracking === "load" : e.kind === "musc";
+  if (!load) return Math.max(0, +e.min || 0) * 60;
+  var sets = Math.max(1, +e.sets || 1), rest = REST_SECS[e.restKey || e.rest] || REST_SECS.mid;
+  return sets * (estSetSecs(e) + rest) + EST.setupSecs;
+}
+/* Total do dia em segundos; o descanso depois da última série de musculação do dia não conta. */
+function estimateSecs(list) {
+  var total = 0, lastRest = 0;
+  list.forEach(function (e) {
+    total += estExerciseSecs(e);
+    if (e.tracking ? e.tracking === "load" : e.kind === "musc") lastRest = REST_SECS[e.restKey || e.rest] || REST_SECS.mid;
+  });
+  return Math.max(0, total - lastRest);
+}
+/* "≈ 45 min", "≈ 1h05", "≈ 2h"; arredonda para 5 min. Lista vazia: "". */
+function estimateLabel(list) {
+  var secs = estimateSecs(list);
+  if (!secs) return "";
+  var min = Math.max(EST.roundMin, Math.round(secs / 60 / EST.roundMin) * EST.roundMin), hr = Math.floor(min / 60), mn = min % 60;
+  return "≈ " + (hr ? hr + "h" + (mn ? (mn < 10 ? "0" : "") + mn : "") : mn + " min");
+}
+
 /* @module measure @layer 3  Medidas corporais: consultas e variação (funções puras sobre os documentos) */
 function measureList(docs) {
   return Object.keys(docs).map(function (id) { return docs[id]; }).filter(function (d) {
@@ -629,6 +707,54 @@ function measureNear(docs, date) {
     if (diff < bd) { bd = diff; best = d; }
   });
   return bd <= 7 ? best : null;
+}
+
+/* @module notes @layer 3  Nota por exercício: texto, links de vídeo e gravação no plano (funções puras) */
+var NOTE_URL = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+
+/* Identifica o editor aberto: dia e exercício (o mesmo exercício pode estar em vários dias). */
+function noteKey(day, id) { return day + ":" + id; }
+function noteHost(url) { var m = /^https?:\/\/([^\/?#:]+)/i.exec(url); return m ? m[1].toLowerCase().replace(/^(www|m)\./, "") : ""; }
+function linkLabel(url) {
+  var host = noteHost(url);
+  if (host === "youtu.be" || host === "youtube.com") return "Vídeo no YouTube";
+  if (host === "instagram.com") return "Vídeo no Instagram";
+  if (host === "tiktok.com") return "Vídeo no TikTok";
+  return "Abrir " + host;
+}
+/* { text: nota sem os links, links: [{ url, label }] }. Só http e https viram link. */
+function noteParts(note) {
+  var links = [], seen = {};
+  var text = String(note || "").replace(NOTE_URL, function (m) {
+    var tail = /[.,;:!?)\]]+$/.exec(m), url = tail ? m.slice(0, m.length - tail[0].length) : m;
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    if (noteHost(url) && !seen[url] && links.length < LIMITS.noteLinks) { seen[url] = 1; links.push({ url: url, label: linkLabel(url) }); }
+    return "";
+  });
+  text = text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/\(\s*\)/g, "").replace(/[ \t]{2,}/g, " ").trim();
+  return { text: text, links: links };
+}
+/* Texto curto para a lista do Organizar. */
+function noteHint(note) {
+  var p = noteParts(note), t = p.text.replace(/\s+/g, " ");
+  if (t.length > 50) t = t.slice(0, 49).trim() + "…";
+  return (t ? " · " + t : "") + (p.links.length ? " · ▶ vídeo" : "");
+}
+/* Quantos outros dias têm o mesmo exercício (mesmo id). */
+function sameExerciseDays(pd, day, id) {
+  return ALL_DAYS.filter(function (d) { return d !== day && ((pd.days || {})[d] || []).some(function (e) { return e.id === id; }); });
+}
+/* Grava a nota no exercício do dia; com allDays, também nos outros dias que têm o mesmo id. Devolve quantos exercícios mudaram. */
+function setExerciseNote(pd, day, id, note, allDays) {
+  var n = cleanNote(note), days = allDays ? [day].concat(sameExerciseDays(pd, day, id)) : [day], count = 0;
+  days.forEach(function (d) {
+    ((pd.days || {})[d] || []).forEach(function (e) {
+      if (e.id !== id) return;
+      if (n) e.note = n; else delete e.note;
+      count++;
+    });
+  });
+  return count;
 }
 
 /* @module photo @layer 3  Fotos de progresso: consultas e migração do formato antigo */
@@ -657,6 +783,7 @@ function planPhotoMigration(docs) {
 /* @module plan @layer 3  Treino organizado: exercícios de cada dia (funções puras sobre o documento "plan") */
 function newPlanDoc() { return { kind: "plan", ver: DOC_VERSION, days: {}, titles: {}, list: [], reg: {}, updatedAt: nowIso() }; }
 
+function plan0(pd) { return pd && pd.cardioGoal > 0 ? pd.cardioGoal : 0; }
 function trackingOf(kind) { return TRACKING_BY_KIND[kind] || "load"; }
 
 /* Exercício como a tela usa: acrescenta tracking, sets e meta de repetições. */
@@ -669,11 +796,11 @@ function toRuntime(e) {
 
 /* Índice derivado do plano: dias prontos para desenhar, nome e tracking de cada exercício já usado. */
 function buildPlanIndex(pd) {
-  var plan = pd || { days: {}, titles: {}, reg: {} }, idx = { days: {}, names: {}, tracking: {}, canon: {} };
-  Object.keys(plan.reg || {}).forEach(function (id) { idx.names[id] = plan.reg[id][0]; idx.tracking[id] = trackingOf(plan.reg[id][1]); });
-  DAYS.forEach(function (d) {
+  var plan = pd || { days: {}, titles: {}, reg: {} }, idx = { days: {}, names: {}, tracking: {}, kind: {}, canon: {}, cardioGoal: plan0(pd) };
+  Object.keys(plan.reg || {}).forEach(function (id) { idx.names[id] = plan.reg[id][0]; idx.tracking[id] = trackingOf(plan.reg[id][1]); idx.kind[id] = plan.reg[id][1]; });
+  ALL_DAYS.forEach(function (d) {
     var list = ((plan.days || {})[d] || []).map(toRuntime), custom = ((plan.titles || {})[d] || "").trim();
-    list.forEach(function (e) { idx.names[e.id] = e.name; idx.tracking[e.id] = e.tracking; });
+    list.forEach(function (e) { idx.names[e.id] = e.name; idx.tracking[e.id] = e.tracking; idx.kind[e.id] = e.kind; });
     idx.days[d] = {
       tab: list.length ? String(list.length) : "", title: custom || DAY_NAME[d],
       count: list.length, free: !list.length, exercises: list
@@ -765,6 +892,25 @@ function copyDay(pd, from, to) {
   if (!pd.titles[to] && pd.titles[from]) pd.titles[to] = pd.titles[from];
 }
 function clearDay(pd, day) { pd.days[day] = []; }
+/* Põe o treino extra sugerido no plano, uma vez. Reaproveita o id de exercício com o mesmo nome (o histórico continua ligado). Devolve true se mudou algo. */
+function seedExtra(pd) {
+  if (!pd || pd.xs === true) return false;
+  pd.xs = true;
+  pd.days = pd.days || {};
+  if (!EXTRA_SEED.length || (pd.days[EXTRA] || []).length) return true;
+  var byName = {};
+  Object.keys(pd.reg || {}).forEach(function (id) { var k = nameKey(pd.reg[id][0]); if (!hasOwn(byName, k)) byName[k] = id; });
+  pd.days[EXTRA] = EXTRA_SEED.map(function (e) {
+    var o = clone(e), k = nameKey(e.name);
+    if (hasOwn(byName, k)) o.id = byName[k];
+    o.kind = "musc";
+    return o;
+  });
+  pd.titles = pd.titles || {};
+  if (!pd.titles[EXTRA]) pd.titles[EXTRA] = EXTRA_TITLE;
+  pd.days[EXTRA].forEach(function (e) { registerExercise(pd, e); });
+  return true;
+}
 function setDayTitle(pd, day, text) {
   pd.titles = pd.titles || {};
   var t = String(text || "").trim().slice(0, LIMITS.title);
@@ -802,7 +948,7 @@ function setSkipped(docs, date, day, id, flag) {
 }
 function sessionList(docs) {
   return Object.keys(docs).map(function (id) { return docs[id]; }).filter(sessionHasData).sort(function (a, b) {
-    return b.date.localeCompare(a.date) || DAYS.indexOf(b.day) - DAYS.indexOf(a.day);
+    return b.date.localeCompare(a.date) || ALL_DAYS.indexOf(b.day) - ALL_DAYS.indexOf(a.day);
   });
 }
 /* Séries com dados deste exercício em uma sessão: pelo id ou, se houver, por outro id de mesmo nome (canon). */
@@ -1047,53 +1193,6 @@ function field(label, input, o) {
     h("span", { class: "field__label" }, label, o.opt ? h("em", null, " ", o.opt) : null),
     h("input", input), o.hint ? h("small", null, o.hint) : null);
 }
-var NOTE_URL = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
-
-/* Identifica o editor aberto: dia e exercício (o mesmo exercício pode estar em vários dias). */
-function noteKey(day, id) { return day + ":" + id; }
-function noteHost(url) { var m = /^https?:\/\/([^\/?#:]+)/i.exec(url); return m ? m[1].toLowerCase().replace(/^(www|m)\./, "") : ""; }
-function linkLabel(url) {
-  var host = noteHost(url);
-  if (host === "youtu.be" || host === "youtube.com") return "Vídeo no YouTube";
-  if (host === "instagram.com") return "Vídeo no Instagram";
-  if (host === "tiktok.com") return "Vídeo no TikTok";
-  return "Abrir " + host;
-}
-/* { text: nota sem os links, links: [{ url, label }] }. Só http e https viram link. */
-function noteParts(note) {
-  var links = [], seen = {};
-  var text = String(note || "").replace(NOTE_URL, function (m) {
-    var tail = /[.,;:!?)\]]+$/.exec(m), url = tail ? m.slice(0, m.length - tail[0].length) : m;
-    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-    if (noteHost(url) && !seen[url] && links.length < LIMITS.noteLinks) { seen[url] = 1; links.push({ url: url, label: linkLabel(url) }); }
-    return "";
-  });
-  text = text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/\(\s*\)/g, "").replace(/[ \t]{2,}/g, " ").trim();
-  return { text: text, links: links };
-}
-/* Texto curto para a lista do Organizar. */
-function noteHint(note) {
-  var p = noteParts(note), t = p.text.replace(/\s+/g, " ");
-  if (t.length > 50) t = t.slice(0, 49).trim() + "…";
-  return (t ? " · " + t : "") + (p.links.length ? " · ▶ vídeo" : "");
-}
-/* Quantos outros dias têm o mesmo exercício (mesmo id). */
-function sameExerciseDays(pd, day, id) {
-  return DAYS.filter(function (d) { return d !== day && ((pd.days || {})[d] || []).some(function (e) { return e.id === id; }); });
-}
-/* Grava a nota no exercício do dia; com allDays, também nos outros dias que têm o mesmo id. Devolve quantos exercícios mudaram. */
-function setExerciseNote(pd, day, id, note, allDays) {
-  var n = cleanNote(note), days = allDays ? [day].concat(sameExerciseDays(pd, day, id)) : [day], count = 0;
-  days.forEach(function (d) {
-    ((pd.days || {})[d] || []).forEach(function (e) {
-      if (e.id !== id) return;
-      if (n) e.note = n; else delete e.note;
-      count++;
-    });
-  });
-  return count;
-}
-
 /* Campo de várias linhas (nota). A primeira quebra de linha do conteúdo é ignorada pelo navegador, por isso o "\n" na frente. */
 function textareaField(label, attrs, value, o) {
   o = o || {};
@@ -1101,44 +1200,6 @@ function textareaField(label, attrs, value, o) {
     h("span", { class: "field__label" }, label, o.opt ? h("em", null, " ", o.opt) : null),
     h("textarea", attrs, "\n" + (value || "")), o.hint ? h("small", null, o.hint) : null);
 }
-/* Premissas: 3 s por repetição (a revisão de Schoenfeld e colegas, 2015, achou ganho de massa parecido com 0,5 a 8 s por repetição),
-   o descanso escolhido em cada exercício, 45 s para trocar de aparelho ou ajustar a carga, e sem aquecimento. O descanso depois da última série não conta. */
-var EST = { repSecs: 3, defaultSetSecs: 30, setupSecs: 45, roundMin: 5 };
-
-/* Duração de uma série: tempo em segundos ("40-60 s", "1 min") ou repetições vezes EST.repSecs. */
-function estSetSecs(e) {
-  var t = String(e.repsText || ""), m = /(\d{1,3})(?:\s*(?:-|–|—|a)\s*(\d{1,3}))?\s*(min|s|seg)\b/i.exec(t);
-  if (m) {
-    var a = +m[1], b = m[2] ? +m[2] : a, mid = (a + b) / 2;
-    return /^min/i.test(m[3]) ? mid * 60 : mid;
-  }
-  var r = e.reps || [0, 0], avg = (r[0] + r[1]) / 2;
-  return avg > 0 ? avg * EST.repSecs : EST.defaultSetSecs;
-}
-/* Segundos de um exercício do plano (formato do plano ou o da tela). */
-function estExerciseSecs(e) {
-  var load = e.tracking ? e.tracking === "load" : e.kind === "musc";
-  if (!load) return Math.max(0, +e.min || 0) * 60;
-  var sets = Math.max(1, +e.sets || 1), rest = REST_SECS[e.restKey || e.rest] || REST_SECS.mid;
-  return sets * (estSetSecs(e) + rest) + EST.setupSecs;
-}
-/* Total do dia em segundos; o descanso depois da última série de musculação do dia não conta. */
-function estimateSecs(list) {
-  var total = 0, lastRest = 0;
-  list.forEach(function (e) {
-    total += estExerciseSecs(e);
-    if (e.tracking ? e.tracking === "load" : e.kind === "musc") lastRest = REST_SECS[e.restKey || e.rest] || REST_SECS.mid;
-  });
-  return Math.max(0, total - lastRest);
-}
-/* "≈ 45 min", "≈ 1h05", "≈ 2h"; arredonda para 5 min. Lista vazia: "". */
-function estimateLabel(list) {
-  var secs = estimateSecs(list);
-  if (!secs) return "";
-  var min = Math.max(EST.roundMin, Math.round(secs / 60 / EST.roundMin) * EST.roundMin), hr = Math.floor(min / 60), mn = min % 60;
-  return "≈ " + (hr ? hr + "h" + (mn ? (mn < 10 ? "0" : "") + mn : "") : mn + " min");
-}
-
 function selectField(label, id, options, value, o) {
   o = o || {};
   return h("label", { class: cls("field", o.className), "for": id },
@@ -1160,6 +1221,12 @@ function screenTitle(title, sub) {
 }
 function defList(rows) { return h("dl", null, rows.map(function (r) { return [h("dt", null, r[0]), h("dd", null, r[1])]; })); }
 function recordRow(label, value) { return h("li", { class: "row row--rec" }, h("span", null, label), h("b", null, value)); }
+/* Botão do treino extra, logo abaixo da tira de dias. attr é o mesmo data-* da tira. */
+function extraBtn(selected, attr) {
+  var info = PLAN.days[EXTRA], a = { type: "button", class: "extra-btn", "aria-pressed": String(selected === EXTRA) };
+  a[attr] = EXTRA;
+  return h("button", a, "Treino extra opcional" + (info.free ? "" : ": " + info.title.toLowerCase()));
+}
 /* Tira de dias: 7 colunas. attr é o atributo data-* de cada botão (data-day ou data-bday). */
 function dayStrip(selected, attr, ariaLabel) {
   return h("div", { class: "daystrip", role: "tablist", "aria-label": ariaLabel },
@@ -1313,6 +1380,42 @@ function toast(message, o) {
   var b = el.querySelector("#toastAction");
   if (b) b.addEventListener("click", function () { hideToast(); if (o.onAction) o.onAction(); });
   TOAST.timer = setTimeout(hideToast, TIMING.toastMs);
+}
+
+/* @module cardiocard @layer 6  Cartão "Cardio da semana" (aba Treino): minutos feitos contra a meta semanal */
+function cardioState() {
+  var goal = PLAN.cardioGoal, done = weekCardioMinutes(S.docs, S.date, PLAN.kind), start = weekStartOf(S.date);
+  return { goal: goal, done: done, pct: goal ? Math.min(100, (done / goal) * 100) : 0, range: shortDate(start) + " a " + shortDate(addDays(start, 6)) };
+}
+function cardioLine(c) {
+  if (c.done >= c.goal) return "Meta da semana batida" + (c.done > c.goal ? " (+" + fmt(Math.round((c.done - c.goal) * 10) / 10) + " min)" : "");
+  return "Faltam " + fmt(Math.round((c.goal - c.done) * 10) / 10) + " min";
+}
+function cardioCard() {
+  var c = cardioState();
+  if (!c.goal) {
+    if (!hasCardioInPlan(S.docs.plan)) return null;
+    return h("section", { class: "cardio card", id: "cardio" },
+      h("h3", { class: "cardio__t" }, "Cardio da semana"),
+      h("p", { class: "note" }, "Defina uma meta de minutos por semana e acompanhe aqui."),
+      btn("Definir meta", { act: "cgoal" }));
+  }
+  return h("section", { class: cls("cardio card", c.done >= c.goal && "is-done"), id: "cardio" },
+    h("div", { class: "prog__row" }, h("h3", { class: "cardio__t" }, "Cardio da semana"), h("span", { id: "cardioTxt" }, fmt(c.done) + " de " + c.goal + " min")),
+    h("div", { class: "prog__bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(c.goal), "aria-valuenow": String(Math.min(c.done, c.goal)), id: "cardioBar" }, h("i", { id: "cardioFill" })),
+    h("p", { class: "note cardio__s" }, h("span", { id: "cardioSub" }, cardioLine(c)), " · " + c.range),
+    h("div", { class: "ex__actions" }, btn("Mudar meta", { act: "cgoal" })));
+}
+function updateCardio() {
+  var el = $("cardio"); if (!el) return;
+  var c = cardioState();
+  if (!c.goal) return;
+  var t = $("cardioTxt"), f = $("cardioFill"), s = $("cardioSub"), b = $("cardioBar");
+  if (t) t.textContent = fmt(c.done) + " de " + c.goal + " min";
+  if (f) f.style.width = c.pct + "%";
+  if (s) s.textContent = cardioLine(c);
+  if (b) b.setAttribute("aria-valuenow", String(Math.min(c.done, c.goal)));
+  el.classList.toggle("is-done", c.done >= c.goal);
 }
 
 /* @module corpo @layer 6  Aba Corpo: alterna entre Medidas e Fotos */
@@ -1529,7 +1632,7 @@ function savedList(list) {
   ];
 }
 function dayTools(d, count) {
-  var others = DAYS.filter(function (x) { return x !== d; }), conf = S.confirm === "day:" + d;
+  var others = ALL_DAYS.filter(function (x) { return x !== d; }), conf = S.confirm === "day:" + d;
   return [
     sectionTitle("Organizar o dia"),
     h("div", { class: "row2" },
@@ -1544,6 +1647,7 @@ function organizarView() {
   if (!S.form) S.form = formFromExercise(null);
   return [
     dayStrip(d, "data-bday", "Dia da semana"),
+    extraBtn(d, "data-bday"),
     screenTitle("Organizar " + DAY_NAME[d].toLowerCase(), "Escreva os exercícios do dia. O treino aparece na aba Treino, pronto para preencher."),
     arr.length ? noteText("Tempo estimado na academia: " + estimateLabel(arr) + ". Conta 3 s por repetição, o descanso de cada exercício e 45 s para trocar de aparelho, sem aquecimento.", "u-mt-2") : null,
     field("Nome do treino", { id: "bt", maxlength: LIMITS.title, autocomplete: "off", value: (pd.titles || {})[d] || "" }, { opt: "opcional, ex.: Peito e tríceps", className: "u-mt-3" }),
@@ -1709,14 +1813,16 @@ function dayEstimate(info) {
 function treinoView() {
   var info = PLAN.days[S.day], head = [
     dayStrip(S.day, "data-day", "Dia do treino"),
+    extraBtn(S.day, "data-day"),
     screenTitle(info.title, DAY_NAME[S.day] + " · " + (info.free ? "sem treino" : info.count + (info.count === 1 ? " exercício" : " exercícios") + dayEstimate(info)))
   ];
   if (info.free) {
-    return [head, emptyState("halter", "Nenhum exercício organizado para " + DAY_NAME[S.day].toLowerCase() + ". Se for dia de descanso, é só deixar assim.",
-      btn("Organizar " + DAY_NAME[S.day].toLowerCase(), { kind: "primary", block: true, act: "buildday" })), howtoBlock()];
+    return [head, emptyState("halter", (S.day === EXTRA ? "Ainda não tem exercícios no treino extra. Monte o seu em Organizar." : "Nenhum exercício organizado para " + DAY_NAME[S.day].toLowerCase() + ". Se for dia de descanso, é só deixar assim."),
+      btn("Organizar " + DAY_NAME[S.day].toLowerCase(), { kind: "primary", block: true, act: "buildday" })), cardioCard(), howtoBlock()];
   }
   return [head,
     h("div", { class: "prog", id: "prog" }, h("div", { class: "prog__row" }, h("span", { id: "progText" })), h("div", { class: "prog__bar" }, h("i", { id: "progFill" }))),
+    cardioCard(),
     h("div", { class: "cards" }, info.exercises.map(function (e, i) { return exerciseCard(e, i + 1); })),
     h("div", { class: "ex__actions u-mt-4" }, btn("Organizar este dia", { act: "buildday" })),
     howtoBlock()];
@@ -1735,11 +1841,12 @@ function updateProgress() {
   if (t) t.textContent = total === 0 ? "Todos os exercícios pulados hoje" : all ? "Treino concluído" : done + " de " + total + " séries";
   if (f) f.style.width = (total ? (done / total) * 100 : 0) + "%";
   if (p) p.classList.toggle("is-done", all);
+  updateCardio();
 }
 registerView("treino", treinoView);
 VIEWS.afterTreino = updateProgress;
 
-/* @module welcome @layer 6  Tela inicial e Aparência: cor do app e modo claro ou noturno */
+/* @module welcome @layer 6  Tela inicial e Configurações: cor do app, modo claro ou noturno e cronômetro de descanso ligado ou desligado */
 function welcomeView() {
   var cur = profile(), ob = S.ob || (S.ob = { color: cur ? cur.color : "azul", theme: cur ? (cur.theme || "auto") : "auto", rest: cur ? cur.rest !== false : true });
   return h("div", { class: "welcome" },
@@ -2231,6 +2338,7 @@ function tickRest() {
   p.time.textContent = Math.floor(left / 60) + ":" + pad2(left % 60);
   p.bar.style.width = Math.min(100, (left / Math.max(REST.total, left)) * 100) + "%";
 }
+/* Configurações: o cronômetro de descanso pode ser desligado (vale para todas as séries). */
 function restOn() { var p = profile(); return !p || p.rest !== false; }
 function startRest(ex) {
   if (!restOn()) return;
@@ -2433,14 +2541,18 @@ function bindEvents() {
 
 /* @module navactions @layer 8  Ações de navegação: abas, datas, menu, aparência e calendário */
 function showView(view) { S.view = view; S.confirm = null; closeNote(); S.menu = false; render(); window.scrollTo(0, 0); }
-function setDate(date) {
-  S.date = isValidDate(date) ? date : todayStr(); S.day = dayForDate(S.date); closeNote(); render();
+/* keepExtra: ao mudar só a data, quem está no treino extra continua nele. */
+function setDate(date, keepExtra) {
+  var extra = keepExtra === true && S.day === EXTRA;
+  S.date = isValidDate(date) ? date : todayStr(); S.day = extra ? EXTRA : dayForDate(S.date); closeNote(); render();
 }
 
 action("view", function (b) { showView(b.getAttribute("data-view")); });
 /* Escolher um dia da tira leva a data para o dia da semana mais próximo, para data, título e sessão nunca divergirem. */
 action("day", function (b) {
-  var d = b.getAttribute("data-day"), diff = DAYS.indexOf(d) - DAYS.indexOf(dayForDate(S.date));
+  var d = b.getAttribute("data-day");
+  if (d === EXTRA) { S.day = S.day === EXTRA ? dayForDate(S.date) : EXTRA; closeNote(); render(); return; }   /* o botão do treino extra liga e desliga */
+  var diff = DAYS.indexOf(d) - DAYS.indexOf(dayForDate(S.date));
   if (diff > 3) diff -= 7; else if (diff < -3) diff += 7;
   S.date = addDays(S.date, diff); S.day = d; closeNote(); render();
 });
@@ -2454,24 +2566,6 @@ action("exp", function () { S.menu = false; render(); openExport(); });
 action("retrysave", function () { retryFailed(); });
 action("imp", function () { S.menu = false; render(); openImport(); });
 action("bk", function () { S.menu = false; render(); openBackup(); });
-function closeNote() { S.noteEx = null; S.noteDraft = ""; S.noteAll = false; }
-
-action("noteedit", function (b) {
-  var id = b.getAttribute("data-ex"), pd = planDoc(false), ex = pd && findExercise(pd, S.day, id);
-  if (!ex) return;
-  S.noteEx = noteKey(S.day, id); S.noteDraft = ex.note || ""; S.noteAll = false; S.confirm = null; render();
-  var t = $("nt-" + id); if (t && t.focus) t.focus();
-});
-action("notecancel", function () { closeNote(); render(); });
-action("notesave", function (b) {
-  var id = b.getAttribute("data-ex"), pd = planDoc(false), t = $("nt-" + id);
-  if (!pd || !t) return;
-  setExerciseNote(pd, S.day, id, t.value, S.noteAll);
-  closeNote(); savePlan(); render();
-});
-onInput(function (t) { return /^nt-/.test(t.id || ""); }, function (t) { S.noteDraft = t.value; });
-onChange(function (t) { return t.id === "nt-all"; }, function (t) { S.noteAll = !!t.checked; });
-
 /* App aberto de um dia para o outro: quem estava vendo "hoje" passa a ver o novo hoje (senão a sessão de ontem, com a série a mais, continua na tela).
    Quem está olhando outra data de propósito não é mexido. A checagem de minuto em minuto não troca a tela com um campo em edição; ao voltar para o app (resume) troca sempre. */
 var DAYROLL = { seen: todayStr() };
@@ -2487,10 +2581,10 @@ function rollDay(resume) {
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") rollDay(true); });
 window.addEventListener("pageshow", function () { rollDay(true); });
 setInterval(function () { rollDay(false); }, TIMING.dayCheckMs);
-action("dateprev", function () { setDate(addDays(S.date, -1)); });
-action("datenext", function () { setDate(addDays(S.date, 1)); });
+action("dateprev", function () { setDate(addDays(S.date, -1), true); });
+action("datenext", function () { setDate(addDays(S.date, 1), true); });
 action("datetoday", function () { setDate(todayStr()); });
-onChange(function (t) { return t.id === "date"; }, function (t) { setDate(t.value); });
+onChange(function (t) { return t.id === "date"; }, function (t) { setDate(t.value, true); });
 
 /* ---- aparência (tela inicial e menu) ---- */
 action("prof", function () { S.menu = false; S.editProfile = true; S.ob = null; render(); });
@@ -2576,7 +2670,7 @@ action("bclear", function () {
 });
 action("bcopy", function () {
   var pd = planDoc(false), from = planDayKey(), to = ($("bcopyto") || {}).value;
-  if (!pd || !to || to === from || DAYS.indexOf(to) < 0) return;
+  if (!pd || !to || to === from || ALL_DAYS.indexOf(to) < 0) return;
   copyDay(pd, from, to); savePlan(); S.bd = to; S.confirm = null; render(); window.scrollTo(0, 0);
 });
 action("usels", function (b) {
@@ -2602,6 +2696,25 @@ onChange(function (t) { return t.id === "bf-name"; }, function (t) {
   var hit = pd && (pd.list || []).filter(function (it) { return it.name.toLowerCase() === name; })[0], cur = readForm();
   if (hit && !S.edit && cur.sets === FORM_DEFAULTS.sets && cur.reps === FORM_DEFAULTS.reps && cur.min === FORM_DEFAULTS.min) fillFormFromListItem(hit);
 });
+
+/* @module noteactions @layer 8  Nota e vídeo de cada exercício, editados direto na aba Treino */
+function closeNote() { S.noteEx = null; S.noteDraft = ""; S.noteAll = false; }
+
+action("noteedit", function (b) {
+  var id = b.getAttribute("data-ex"), pd = planDoc(false), ex = pd && findExercise(pd, S.day, id);
+  if (!ex) return;
+  S.noteEx = noteKey(S.day, id); S.noteDraft = ex.note || ""; S.noteAll = false; S.confirm = null; render();
+  var t = $("nt-" + id); if (t && t.focus) t.focus();
+});
+action("notecancel", function () { closeNote(); render(); });
+action("notesave", function (b) {
+  var id = b.getAttribute("data-ex"), pd = planDoc(false), t = $("nt-" + id);
+  if (!pd || !t) return;
+  setExerciseNote(pd, S.day, id, t.value, S.noteAll);
+  closeNote(); savePlan(); render();
+});
+onInput(function (t) { return /^nt-/.test(t.id || ""); }, function (t) { S.noteDraft = t.value; });
+onChange(function (t) { return t.id === "nt-all"; }, function (t) { S.noteAll = !!t.checked; });
 
 /* @module sessionactions @layer 8  Ações da aba Treino: digitar carga e repetições, marcar séries */
 action("add", function (b) { var ex = exOf(b.getAttribute("data-ex")); if (!ex) return; sessionSets(ex, true).push({ kg: null, reps: null, done: false }); touchSession(); render(); });
@@ -2670,6 +2783,28 @@ action("delfoto", function (b) {
   if (S.confirm === id) { S.confirm = null; removePhoto(id); } else { S.confirm = id; render(); }
 });
 
+/* @module cardiogoal @layer 8  Ações da meta semanal de cardio */
+action("cgoal", function () {
+  var cur = PLAN.cardioGoal || 0;
+  openSheet({ id: "cgSheet", title: "Meta de cardio da semana", focus: "cgIn", body: [
+    h("p", { class: "hint" }, "Quantos minutos de cardio você quer fazer por semana (segunda a domingo). A OMS recomenda de 150 a 300 minutos de atividade aeróbica moderada por semana para adultos, e em adultos com sobrepeso mais minutos trouxeram mais redução de gordura e cintura, em linha reta até 300. Você pode escolher qualquer valor."),
+    field("Minutos por semana", { id: "cgIn", inputmode: "numeric", autocomplete: "off", maxlength: 4, value: cur ? String(cur) : "" }, { opt: "min" }),
+    h("div", { class: "chips" }, [150, 200, 300].map(function (n) { return h("button", { type: "button", class: "chip", "data-cg": n }, n + " min"); })),
+    h("p", { class: "form__err", id: "cgErr", role: "alert" }),
+    sheetActions([btn("Cancelar", { id: "cgX" }), btn("Salvar meta", { kind: "primary", id: "cgOk" })]),
+    cur ? sheetActions([btn("Remover meta", { id: "cgDel" })]) : null
+  ] });
+  $("cgX").addEventListener("click", closeSheet);
+  var chips = document.querySelectorAll("#cgSheet [data-cg]");
+  Array.prototype.forEach.call(chips, function (c) { c.addEventListener("click", function () { $("cgIn").value = c.getAttribute("data-cg"); }); });
+  $("cgOk").addEventListener("click", function () {
+    var n = Number(String($("cgIn").value).replace(",", ".").trim());
+    if (!isFinite(n) || n < 1 || n > LIMITS.cardioGoal || Math.floor(n) !== n) { $("cgErr").textContent = "Digite um número inteiro de minutos entre 1 e " + LIMITS.cardioGoal + "."; return; }
+    planDoc(true).cardioGoal = n; savePlan(); closeSheet(); render(); setStatus(currentModeLabel());
+  });
+  if ($("cgDel")) $("cgDel").addEventListener("click", function () { var pd = planDoc(false); if (pd) delete pd.cardioGoal; savePlan(); closeSheet(); render(); setStatus(currentModeLabel()); });
+});
+
 /* @module main @layer 9  Inicialização: desenha a tela de espera, abre o armazenamento e então a tela real */
 /* Treino do plano semanal de 10/12/2026 (PDF "Absolute Batman"). Roda uma vez neste aparelho: troca só terça, quinta, sábado e domingo.
    Segunda, quarta e sexta (muay thai), as sessões, medidas e fotos não são mexidas. Exercício com o mesmo nome mantém o id, então o histórico continua ligado. */
@@ -2704,6 +2839,7 @@ function onStoreReady(opened) {
   S.store = opened.backend; S.mode = opened.backend.mode;
   Object.keys(opened.docs).forEach(function (id) { if (!hasOwn(S.docs, id)) S.docs[id] = opened.docs[id]; });
   applyPedroPlan();
+  if (S.docs.plan && seedExtra(S.docs.plan)) touchDoc("plan");
   rebuildPlan();
   if (profile()) applyLook(profile());
   if (S.mode === "db") migratePhotos(opened.migration);
